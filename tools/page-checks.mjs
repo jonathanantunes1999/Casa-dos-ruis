@@ -86,4 +86,37 @@ export const pageChecks = {
     check('liga a /reservas/', (await page.locator('main a[href="/reservas/"]').count()) >= 1);
     await commonChecks(ctx, '/vinho-e-douro/');
   },
+  '/galeria/': async (ctx) => {
+    const { page, check, base, browser } = ctx;
+    check('h1 Galeria', (await page.locator('h1').innerText()).trim() === 'Galeria');
+    const n = await page.locator('.gallery-item').count();
+    check('entre 12 e 24 itens', n >= 12 && n <= 24, `(${n})`);
+    const hrefs = await page.locator('.gallery-item').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    const banned = ['casa-01.', 'casa-10.', 'casa-20.', 'casa-30.', 'casa-40.', 'casa-52.', 'casa-93.'];
+    check('sem fotos excluídas (portas, fachada com carro, texto)', !hrefs.some((h) => banned.some((b) => h.includes(b))));
+    check('cada item é link direto para a imagem grande', hrefs.every((h) => /\.webp$/.test(h)));
+
+    const item = page.locator('.gallery-item').nth(2);
+    await item.focus(); await page.keyboard.press('Enter');
+    const dlg = page.locator('dialog.lightbox');
+    check('Enter abre o lightbox', await dlg.evaluate((d) => d.open));
+    check('foco dentro do diálogo', await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox')));
+    let inside = true;
+    for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); inside = inside && (await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox'))); }
+    check('Tab nunca sai do diálogo', inside);
+    const before = await dlg.locator('img').getAttribute('src');
+    await page.keyboard.press('ArrowRight');
+    check('seta direita muda de foto', (await dlg.locator('img').getAttribute('src')) !== before);
+    await page.keyboard.press('ArrowLeft');
+    check('seta esquerda volta', (await dlg.locator('img').getAttribute('src')) === before);
+    await page.keyboard.press('Escape');
+    check('Esc fecha', !(await dlg.evaluate((d) => d.open)));
+    check('foco volta ao item aberto', await item.evaluate((e) => e === document.activeElement));
+
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const p1 = await noJs.newPage(); await p1.goto(base + '/galeria/');
+    check('sem JS não existe diálogo, só links', (await p1.locator('dialog').count()) === 0 && (await p1.locator('.gallery-item[href]').count()) === n);
+    await noJs.close();
+    await commonChecks(ctx, '/galeria/');
+  },
 };

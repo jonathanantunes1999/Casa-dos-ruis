@@ -82,3 +82,18 @@
 .facts p { color: var(--muted); }
 .figure { margin: 0; }
 .figure img { width: 100%; max-height: 34rem; object-fit: cover; border-radius: var(--radius); }
+
+/* Galeria e lightbox */
+.gallery { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.gallery-item { display: block; overflow: hidden; border-radius: var(--radius); }
+.gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 300ms var(--ease); }
+.gallery-item:hover img { transform: scale(1.03); }
+.lightbox { max-width: min(96vw, 80rem); max-height: 96vh; width: 100%; padding: var(--space-4); background: var(--bg); color: var(--text); border: 1px solid var(--stone); border-radius: var(--radius); }
+.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.lightbox img { width: 100%; max-height: 78vh; object-fit: contain; }
+.lightbox-caption { margin: var(--space-3) 0 0; color: var(--muted); text-align: center; font-size: 0.9375rem; }
+.lightbox-btn { position: absolute; min-width: 2.75rem; min-height: 2.75rem; font-size: 1.75rem; line-height: 1; background: var(--surface); color: var(--text); border: 1px solid var(--muted); border-radius: var(--radius); cursor: pointer; }
+.lightbox-btn:hover { border-color: var(--gold); color: var(--gold); }
+.lightbox-close { top: var(--space-3); right: var(--space-3); z-index: 2; }
+.lightbox-prev { left: var(--space-3); top: 40%; z-index: 2; }
+.lightbox-next { right: var(--space-3); top: 40%; z-index: 2; }
