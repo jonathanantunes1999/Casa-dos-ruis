@@ -1,3 +1,59 @@
 // Verificações específicas de cada página. Chave: caminho (URL) da página.
-// Cada função recebe ({ page, check, base }) e regista resultados com check(nome, condição, detalhe).
-export const pageChecks = {};
+// Cada função recebe ({ page, check, base, browser }) e regista resultados com check(nome, condição, detalhe).
+
+// Verificações comuns de cabeçalho/rodapé/imagens, usadas por todas as páginas.
+async function commonChecks({ page, check, base, browser }, url) {
+  const imgs = await page.evaluate(() => [...document.images].map((i) => ({
+    src: i.getAttribute('src'), lazy: i.getAttribute('loading') === 'lazy', prio: i.getAttribute('fetchpriority'),
+  })));
+  const prio = imgs.filter((i) => i.prio === 'high');
+  const hero = await page.evaluate(() => !!document.querySelector('.hero img'));
+  if (hero) {
+    check('só a imagem do hero tem fetchpriority=high', prio.length === 1, `(${prio.length})`);
+    const notLazy = imgs.filter((i) => !i.lazy && i.prio !== 'high' && !i.src.includes('logo'));
+    check('imagens abaixo da dobra com loading=lazy', notLazy.length === 0, notLazy.map((i) => i.src).join(', '));
+  }
+  check('rodapé com contactos reais', (await page.locator('.site-footer').innerText()).includes('+351 925 968 305'));
+  const r = await page.locator('a.btn--wine[href$="/reservas/"], a.btn--wine[href$="/booking/"]').first().boundingBox();
+  check('botão Reservar visível acima da dobra', !!r && r.y >= 0 && r.y < 900);
+
+  // Sem JavaScript, o conteúdo .reveal tem de estar visível.
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const p1 = await noJs.newPage();
+  await p1.goto(base + url);
+  const hidden = await p1.evaluate(() => [...document.querySelectorAll('.reveal')].filter((e) => getComputedStyle(e).opacity === '0').length);
+  check('sem JS, .reveal visível', hidden === 0, `(${hidden} escondidos)`);
+  await noJs.close();
+
+  // Com movimento reduzido, nada fica escondido nem animado.
+  const red = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await red.newPage();
+  await p2.goto(base + url);
+  await p2.waitForTimeout(100);
+  const bad = await p2.evaluate(() => [...document.querySelectorAll('.reveal')].filter((e) => {
+    const s = getComputedStyle(e); return s.opacity === '0' || (s.transitionDuration !== '0s' && s.transitionDuration !== ''); }).length);
+  check('movimento reduzido: .reveal visível e sem transição', bad === 0, `(${bad})`);
+  await red.close();
+
+  // Menu móvel: abre com Enter, fecha com Esc.
+  const mob = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  const p3 = await mob.newPage();
+  await p3.goto(base + url);
+  const t = p3.locator('.nav-toggle');
+  check('menu móvel começa fechado', (await t.getAttribute('aria-expanded')) === 'false');
+  await t.focus(); await p3.keyboard.press('Enter');
+  check('menu abre com Enter', (await t.getAttribute('aria-expanded')) === 'true');
+  await p3.keyboard.press('Escape');
+  check('menu fecha com Esc', (await t.getAttribute('aria-expanded')) === 'false');
+  const sticky = await p3.locator('.sticky-cta').boundingBox();
+  check('botão fixo Reservar visível no telemóvel', !!sticky && sticky.y > 400);
+  await mob.close();
+}
+
+export const pageChecks = {
+  '/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 do Início', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
+    await commonChecks(ctx, '/');
+  },
+};
