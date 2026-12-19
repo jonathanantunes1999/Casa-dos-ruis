@@ -92,7 +92,7 @@ function init(form) {
     render(r.errors);
     if (!r.ok) { say(''); form.querySelector('[aria-invalid="true"]').focus(); return; }
     const endpoint = form.dataset.endpoint || FORM_ENDPOINT;
-    if (!endpoint) { say(form.dataset.opening); location.href = buildMailto(values); return; }
+    if (!endpoint) { say(form.dataset.opening); wa.classList.add('is-highlight'); location.href = buildMailto(values); return; }
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true; wa.classList.remove('is-highlight'); say(form.dataset.sending);
     try {

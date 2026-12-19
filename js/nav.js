@@ -1,3 +1,4 @@
+document.documentElement.classList.add('js-nav');
 const toggle = document.querySelector('.nav-toggle');
 const nav = document.getElementById('menu');
 if (toggle && nav) {

@@ -36,6 +36,24 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   check('movimento reduzido: .reveal visível e sem transição', bad === 0, `(${bad})`);
   await red.close();
 
+  // JS lento ou em falta não pode esconder conteúdo nem o menu.
+  const slow = await browser.newContext();
+  const p4 = await slow.newPage();
+  await p4.route('**/js/reveal.js', async (route) => { await new Promise((r) => setTimeout(r, 3000)); await route.continue().catch(() => {}); });
+  await p4.goto(base + url, { waitUntil: 'commit' });
+  await p4.waitForTimeout(800);
+  const hiddenSlow = await p4.evaluate(() => [...document.querySelectorAll('.reveal')].filter((e) => getComputedStyle(e).opacity === '0').length);
+  check('JS lento não esconde conteúdo', hiddenSlow === 0, `(${hiddenSlow} escondidos)`);
+  await slow.close();
+  const broken = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  const p5 = await broken.newPage();
+  await p5.route(/\/js\/(reveal|nav)\.js$/, (route) => route.abort());
+  await p5.goto(base + url, { waitUntil: 'load' });
+  const hiddenBroken = await p5.evaluate(() => [...document.querySelectorAll('.reveal')].filter((e) => getComputedStyle(e).opacity === '0').length);
+  check('JS bloqueado não esconde conteúdo', hiddenBroken === 0, `(${hiddenBroken} escondidos)`);
+  check('JS bloqueado não esconde o menu no telemóvel', await p5.locator('.nav a').first().isVisible());
+  await broken.close();
+
   // Menu móvel: abre com Enter, fecha com Esc.
   const mob = await browser.newContext({ viewport: { width: 375, height: 800 } });
   const p3 = await mob.newPage();
@@ -110,6 +128,9 @@ async function bookingChecks(ctx, url, S) {
 
   check('email com assunto no idioma da página', decodeURIComponent(mailto).includes(S.mail), mailto.slice(0, 80));
 
+  const formAttrs = await page.locator('#reserva').evaluate((f) => ({ a: f.getAttribute('action'), m: f.getAttribute('method'), e: f.getAttribute('enctype') }));
+  check('formulário tem alternativa sem JS (mailto)', (formAttrs.a || '').startsWith('mailto:geral@casadosruis.com') && formAttrs.m === 'post' && formAttrs.e === 'text/plain', JSON.stringify(formAttrs));
+
   // etiquetas visíveis
   const labels = await page.locator('#reserva input, #reserva textarea').evaluateAll((els) => els.map((e) => (document.querySelector(`label[for="${e.id}"]`)?.innerText || '').trim()));
   check('cada campo tem etiqueta visível', labels.length === 6 && labels.every((l) => l.length > 1), JSON.stringify(labels));
@@ -146,6 +167,14 @@ async function bookingChecks(ctx, url, S) {
   await page.waitForFunction((f) => new RegExp(f).test(document.getElementById('estado').innerText), S.failure, { timeout: 5000 }).catch(() => {});
   check('erro de servidor mostra mensagem', new RegExp(S.failure).test(await page.locator('#estado').innerText()));
   check('WhatsApp destacado após erro', await page.locator('#whatsapp').evaluate((e) => e.classList.contains('is-highlight')));
+  // sem endpoint configurado: o aviso dá alternativa e o WhatsApp fica em destaque
+  state.expectNetworkErrors = true;
+  await page.evaluate(() => { const f = document.getElementById('reserva'); delete f.dataset.endpoint; document.getElementById('whatsapp').classList.remove('is-highlight'); });
+  await page.locator('#reserva button[type=submit]').click();
+  await page.waitForTimeout(300);
+  const st = await page.locator('#estado').innerText();
+  check('sem endpoint: aviso com email alternativo', st.includes('geral@casadosruis.com'), `(${st})`);
+  check('sem endpoint: WhatsApp destacado', await page.locator('#whatsapp').evaluate((e) => e.classList.contains('is-highlight')));
   await commonChecks(ctx, url, { sticky: false });
 }
 

@@ -106,6 +106,14 @@ try {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(`sem scroll horizontal a ${w}px`, over <= 0, `(+${over}px)`);
     }
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const over200 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check('sem scroll horizontal a 320px com texto a 200%', over200 <= 0, `(+${over200}px)`);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    const mainText = await page.locator('main').innerText();
+    const unsupported = /varanda|com duche|Ajudamos a organizar|provar e perguntar|piso de cima|balcony|with shower|help you organi[sz]e|taste and ask|Upstairs/i.exec(mainText);
+    check('texto sem afirmações que o dono ainda não confirmou', !unsupported, unsupported ? `(${unsupported[0]})` : '');
     await page.setViewportSize({ width: 1440, height: 900 });
     if (pageChecks[url]) await pageChecks[url]({ page, check, base: BASE, browser, state });
     check('consola sem erros', errors.length === 0, errors.join(' | '));
