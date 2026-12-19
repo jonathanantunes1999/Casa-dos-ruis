@@ -56,4 +56,26 @@ export const pageChecks = {
     check('h1 do Início', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
     await commonChecks(ctx, '/');
   },
+  '/a-casa/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 A Casa', (await page.locator('h1').innerText()).trim() === 'A Casa');
+    const t = await page.locator('main').innerText();
+    check('menciona Jardim Conde Ferreira', t.includes('Jardim Conde Ferreira'));
+    check('menciona Rua Abel Barradas', t.includes('Rua Abel Barradas'));
+    await commonChecks(ctx, '/a-casa/');
+  },
+  '/quartos/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 Quartos', (await page.locator('h1').innerText()).trim() === 'Quartos');
+    const rooms = await page.locator('.room').evaluateAll((els) => els.map((e) => ({
+      name: e.querySelector('h2')?.innerText || '',
+      alt: e.querySelector('img')?.getAttribute('alt') || '',
+      book: !!e.querySelector('a[href="/reservas/"]'),
+    })));
+    check('exatamente 5 quartos', rooms.length === 5, `(${rooms.length})`);
+    check('3 duplos e 2 suites', rooms.filter((r) => /Duplo/.test(r.name)).length === 3 && rooms.filter((r) => /Suite/.test(r.name)).length === 2, JSON.stringify(rooms.map((r) => r.name)));
+    check('cada quarto tem imagem com alt', rooms.every((r) => r.alt.length > 5));
+    check('cada quarto liga a /reservas/', rooms.every((r) => r.book));
+    await commonChecks(ctx, '/quartos/');
+  },
 };
