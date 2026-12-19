@@ -39,7 +39,7 @@
 
 ---
 
-### Tarefa 1: Base, imagens e ferramenta de verificação
+### Task 1: Base, imagens e ferramenta de verificação
 
 **Ficheiros:**
 - Criar: `.gitignore`, `css/tokens.css`, `css/base.css`, `fonts/*.woff2`, `img/logo-branco.webp`, `tools/optimize-images.py`, `tools/check.mjs`, `README.md`
@@ -57,7 +57,7 @@
 - [ ] **Passo 6: `README.md`** com 15 linhas: como correr `node tools/check.mjs`, onde estão os tokens, como trocar uma foto, como mudar o `FORM_ENDPOINT`.
 - [ ] **Passo 7: Commit.** `git add -A && git commit -m "Base do site: tokens, fontes, imagens e verificação"`
 
-### Tarefa 2: Componentes partilhados e página Início (PT)
+### Task 2: Componentes partilhados e página Início (PT)
 
 **Ficheiros:**
 - Criar: `css/components.css`, `js/nav.js`, `js/reveal.js`, `index.html`
@@ -73,7 +73,7 @@
 - [ ] **Passo 4: Correr para ver passar.** `node tools/check.mjs --page /` → PASSA.
 - [ ] **Passo 5: Commit.** `git commit -m "Página Início e componentes partilhados"`
 
-### Tarefa 3: A Casa e Quartos (PT)
+### Task 3: A Casa e Quartos (PT)
 
 **Ficheiros:** Criar `a-casa/index.html`, `quartos/index.html`. Testar `tools/check.mjs`.
 
@@ -84,7 +84,7 @@
 - [ ] **Passo 3: Implementar as duas páginas.** Reescrever o texto antigo (tom de registo de turismo) em linguagem direta. Atribuir fotos de quartos pelas imagens que se veem bem (cama, janela, casa de banho); decidir à vista e registar a escolha num comentário HTML por quarto.
 - [ ] **Passo 4: Correr para ver passar. Passo 5: Commit.**
 
-### Tarefa 4: Vinho e Douro (PT)
+### Task 4: Vinho e Douro (PT)
 
 **Ficheiros:** Criar `vinho-e-douro/index.html`. Testar `tools/check.mjs`.
 
@@ -93,7 +93,7 @@
 - [ ] **Passo 3: Implementar.** Conteúdo: o Douro Vinhateiro, vinhos e Vinho do Porto, gastronomia, passeios e trilhos próximos. Só factos que constem do site atual (a região mais antiga do mundo, trilhos para caminhadas, jantares sob pedido); não inventar provas, adegas ou preços; onde faltar informação, escrever uma frase honesta e deixar um comentário `<!-- PEDIR AO DONO: ... -->`.
 - [ ] **Passo 4: Correr para ver passar. Passo 5: Commit.**
 
-### Tarefa 5: Galeria com lightbox acessível (PT)
+### Task 5: Galeria com lightbox acessível (PT)
 
 **Ficheiros:** Criar `galeria/index.html`, `js/gallery.js`. Testar `tools/check.mjs`.
 
@@ -104,7 +104,7 @@
 - [ ] **Passo 3: Implementar** com `<dialog>` nativo e `showModal()`, que já prende o foco. Escolher à vista as fotos da galeria; filtros "Casa" e "Região" só se houver mais de 6 fotos de região.
 - [ ] **Passo 4: Correr para ver passar. Passo 5: Commit.**
 
-### Tarefa 6: Reservas e Contactos (PT)
+### Task 6: Reservas e Contactos (PT)
 
 **Ficheiros:** Criar `reservas/index.html`, `contactos/index.html`, `js/reservas.js`. Testar `tools/check.mjs`.
 
@@ -115,7 +115,7 @@
 - [ ] **Passo 3: Implementar** `reservas/index.html` (h1 "Reservar", formulário curto, botão WhatsApp ao lado, nota "Respondemos em 24 horas" só se o dono confirmar; senão omitir) e `contactos/index.html` (morada, dois telemóveis, email, redes, mapa por link para o Google Maps sem iframe pesado). `validate` é uma função pura, escrita para ser testada diretamente.
 - [ ] **Passo 4: Correr para ver passar. Passo 5: Commit.**
 
-### Tarefa 7: Versão em inglês
+### Task 7: Versão em inglês
 
 **Ficheiros:** Criar a árvore `en/` (7 páginas). Modificar o cabeçalho de todas as páginas para o seletor de idioma e `<link rel="alternate" hreflang>`. Testar `tools/check.mjs`.
 
@@ -124,7 +124,7 @@
 - [ ] **Passo 3: Implementar** as 7 páginas EN com tradução natural (não literal). `js/reservas.js` serve as duas línguas lendo mensagens de erro do atributo `data-msg-*` do formulário.
 - [ ] **Passo 4: Correr para ver passar. Passo 5: Commit.**
 
-### Tarefa 8: SEO, 404 e verificação final de desempenho
+### Task 8: SEO, 404 e verificação final de desempenho
 
 **Ficheiros:** Criar `404.html`, `robots.txt`, `sitemap.xml`. Modificar `<head>` das páginas para dados estruturados `LodgingBusiness` (nome, morada, telefones, email) e `og:` com imagem. Testar `tools/check.mjs --lighthouse`.
 
