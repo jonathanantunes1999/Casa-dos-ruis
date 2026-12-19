@@ -55,9 +55,10 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    const state = { expectNetworkErrors: false };
+    page.on('console', (m) => { if (m.type() === 'error' && !(state.expectNetworkErrors && m.text().startsWith('Failed to load resource'))) errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(String(e)));
-    page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+    page.on('response', (r) => { if (r.status() >= 400 && !(state.expectNetworkErrors && r.url().includes('/__test/'))) errors.push(`${r.status()} ${r.url()}`); });
     await page.goto(BASE + url, { waitUntil: 'networkidle' });
 
     const info = await page.evaluate(() => ({
@@ -83,7 +84,7 @@ try {
       check(`sem scroll horizontal a ${w}px`, over <= 0, `(+${over}px)`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
-    if (pageChecks[url]) await pageChecks[url]({ page, check, base: BASE, browser });
+    if (pageChecks[url]) await pageChecks[url]({ page, check, base: BASE, browser, state });
     check('consola sem erros', errors.length === 0, errors.join(' | '));
     await ctx.close();
     console.log(`${failures.some((f) => f.startsWith(url + ' ')) ? 'x' : 'ok'}  ${url}`);

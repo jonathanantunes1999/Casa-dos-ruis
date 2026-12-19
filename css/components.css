@@ -97,3 +97,25 @@
 .lightbox-close { top: var(--space-3); right: var(--space-3); z-index: 2; }
 .lightbox-prev { left: var(--space-3); top: 40%; z-index: 2; }
 .lightbox-next { right: var(--space-3); top: 40%; z-index: 2; }
+
+/* Formulário de reservas */
+.booking { display: grid; gap: var(--space-12); }
+@media (min-width: 62rem) { .booking { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+.form { display: grid; gap: var(--space-6); }
+.form-row { display: grid; gap: var(--space-6); }
+@media (min-width: 40rem) { .form-row { grid-template-columns: 1fr 1fr; } }
+.field label { display: block; font-size: 0.875rem; letter-spacing: 0.04em; margin-bottom: var(--space-2); }
+.field input, .field textarea { width: 100%; min-height: 2.75rem; padding: var(--space-3) var(--space-4); background: var(--surface); color: var(--text); border: 1px solid var(--muted); border-radius: var(--radius); font: inherit; color-scheme: dark; }
+.field textarea { min-height: 7rem; resize: vertical; }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+.field-error { margin: var(--space-2) 0 0; color: var(--error); font-size: 0.875rem; }
+.field-error:not(:empty)::before { content: "Erro: "; font-weight: 600; }
+.estado { min-height: 1.5rem; margin: 0; }
+.aside-card { background: var(--surface); padding: var(--space-8); border-radius: var(--radius); }
+.aside-card ul { list-style: none; margin: 0 0 var(--space-6); padding: 0; }
+.aside-card li { margin-bottom: var(--space-2); }
+.btn.is-highlight { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.contact-grid { display: grid; gap: var(--space-8); }
+@media (min-width: 48rem) { .contact-grid { grid-template-columns: repeat(3, 1fr); } }
+.contact-grid p, .contact-grid li { color: var(--muted); }
+.contact-grid ul { list-style: none; margin: 0; padding: 0; }

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservar | Casa dos Rui's, Tabuaço</title>
+  <meta name="description" content="Peça a sua reserva na Casa dos Rui&#x27;s, em Tabuaço: indique as datas e o número de pessoas e respondemos com disponibilidade e preço.">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><img src="/img/logo-branco.webp" alt="Casa dos Rui's, Boutique Wine Tourism, Tabuaço, Douro" width="700" height="313"></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><span class="nav-toggle-bars" aria-hidden="true"></span></button>
+      <nav id="menu" class="nav" aria-label="Principal">
+        <a href="/a-casa/">A Casa</a>
+        <a href="/quartos/">Quartos</a>
+        <a href="/vinho-e-douro/">Vinho e Douro</a>
+        <a href="/galeria/">Galeria</a>
+        <a href="/contactos/">Contactos</a>
+        <a class="btn btn--wine" href="/reservas/">Reservar</a>
+        <a class="lang" href="/en/booking/" hreflang="en" lang="en">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="page-head">
+      <div class="container">
+        <p class="eyebrow">Pedido de reserva</p>
+        <h1>Reservar</h1>
+        <p class="lead">Diga-nos as datas e quantas pessoas são. Respondemos com disponibilidade e preço.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container booking">
+        <form id="reserva" class="form" novalidate data-msg-nome="Indique o seu nome." data-msg-nome-longo="O nome é demasiado longo (máximo 80 caracteres)." data-msg-contacto="Indique um email ou um telemóvel válido." data-msg-entrada-obrigatoria="Escolha a data de entrada." data-msg-entrada-passado="A data de entrada não pode ser no passado." data-msg-saida-obrigatoria="Escolha a data de saída." data-msg-saida-antes="A saída tem de ser depois da entrada." data-msg-pessoas="Indique entre 1 e 10 pessoas." data-msg-mensagem="A mensagem é demasiado longa (máximo 1000 caracteres)." data-sending="A enviar…" data-success="Pedido enviado. Respondemos assim que possível." data-error="Não foi possível enviar o pedido. Pode falar connosco pelo WhatsApp ou por telefone." data-opening="A abrir o seu programa de email…">
+        <div class="field">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" autocomplete="name" maxlength="120">
+          <p class="field-error" id="err-nome"></p>
+        </div>
+        <div class="field">
+          <label for="contacto">Email ou telemóvel</label>
+          <input id="contacto" name="contacto" type="text" autocomplete="email" inputmode="email">
+          <p class="field-error" id="err-contacto"></p>
+        </div>
+        <div class="form-row">
+        <div class="field">
+          <label for="entrada">Data de entrada</label>
+          <input id="entrada" name="entrada" type="date">
+          <p class="field-error" id="err-entrada"></p>
+        </div>
+        <div class="field">
+          <label for="saida">Data de saída</label>
+          <input id="saida" name="saida" type="date">
+          <p class="field-error" id="err-saida"></p>
+        </div>
+        </div>
+        <div class="field">
+          <label for="pessoas">Número de pessoas</label>
+          <input id="pessoas" name="pessoas" type="number" min="1" max="10" inputmode="numeric">
+          <p class="field-error" id="err-pessoas"></p>
+        </div>
+        <div class="field">
+          <label for="mensagem">Mensagem (opcional)</label>
+          <textarea id="mensagem" name="mensagem" rows="4"></textarea>
+          <p class="field-error" id="err-mensagem"></p>
+        </div>
+        <button class="btn btn--wine" type="submit">Pedir reserva</button>
+        <p id="estado" class="estado" role="status"></p>
+      </form>
+        <aside class="aside-card">
+          <h2>Prefere falar?</h2>
+          <ul>
+            <li><a href="tel:+351925968305">+351 925 968 305</a></li>
+            <li><a href="tel:+351912507828">+351 912 507 828</a></li>
+            <li><a href="mailto:geral@casadosruis.com">geral@casadosruis.com</a></li>
+          </ul>
+          <a id="whatsapp" class="btn btn--ghost" href="https://wa.me/351925968305" rel="noopener">Falar no WhatsApp</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h2>Casa dos Rui's</h2>
+        <p>Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal</p>
+      </div>
+      <div>
+        <h2>Contactos</h2>
+        <ul>
+          <li><a href="mailto:geral@casadosruis.com">geral@casadosruis.com</a></li>
+          <li><a href="tel:+351925968305">+351 925 968 305</a></li>
+          <li><a href="tel:+351912507828">+351 912 507 828</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Siga-nos</h2>
+        <ul>
+          <li><a href="https://www.instagram.com/casadosruis/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/casadosruistabuaco/" rel="noopener">Facebook</a></li>
+          <li><a href="https://restaurantetabuadaco.com/ementa" rel="noopener">Ementa do restaurante</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container legal">© 2026 Casa dos Rui's. Todos os direitos reservados.</div>
+  </footer>
+
+  <script src="/js/nav.js" type="module"></script>
+  <script src="/js/reveal.js" type="module"></script>
+  <script src="/js/reservas.js" type="module"></script>
+</body>
+</html>
