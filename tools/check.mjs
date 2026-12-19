@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { pageChecks } from './page-checks.mjs';
 
 const require = createRequire(import.meta.url);
@@ -78,6 +79,23 @@ try {
     check('um h1', info.h1 === 1, `(${info.h1})`);
     check('imagens com alt/width/height', info.imgs.length === 0, info.imgs.join(', '));
     check('sem telefone de exemplo', !info.text.includes('123 456 7890'));
+    if (url !== '/404.html') {
+      const abs = await page.evaluate(() => [...document.querySelectorAll('[href],[src],[srcset]')].flatMap((e) => ['href', 'src', 'srcset'].map((a) => [a, e.getAttribute(a)])).filter(([a, v]) => v && (a === 'srcset' ? v.split(',').some((c) => /^\/(?!\/)/.test(c.trim())) : /^\/(?!\/)/.test(v))).map(([, v]) => v));
+      check('sem URLs internas absolutas (site funciona em subpasta)', abs.length === 0, abs.slice(0, 3).join(', '));
+    }
+    if (url !== '/404.html') {
+      const seo = await page.evaluate(() => ({
+        canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        ogTitle: document.querySelector('meta[property="og:title"]')?.content,
+        ogImage: document.querySelector('meta[property="og:image"]')?.content,
+        ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((e) => e.textContent),
+      }));
+      check('canonical', seo.canonical === 'https://www.casadosruis.com' + url, `(${seo.canonical})`);
+      check('og:title e og:image', !!seo.ogTitle && /^https:\/\//.test(seo.ogImage || ''));
+      let ld = null;
+      try { ld = JSON.parse(seo.ld[0]); } catch { /* inválido */ }
+      check('JSON-LD válido (LodgingBusiness com contactos reais)', !!ld && ld['@type'] === 'LodgingBusiness' && String(ld.telephone).includes('+351925968305') && ld.address?.streetAddress === 'Rua Abel Barradas n.º 32' && ld.address?.postalCode === '5120-398');
+    }
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -89,9 +107,42 @@ try {
     await ctx.close();
     console.log(`${failures.some((f) => f.startsWith(url + ' ')) ? 'x' : 'ok'}  ${url}`);
   }
+  if (!only) {
+    const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '');
+    const sm = read('sitemap.xml');
+    const real = pages.filter((p) => p.url !== '/404.html').map((p) => p.url);
+    const missing = real.filter((u) => !sm.includes(`<loc>https://www.casadosruis.com${u}</loc>`));
+    failures.push(...(sm ? [] : ['sitemap.xml  não existe']), ...missing.map((u) => `sitemap.xml  falta ${u}`));
+    if (sm) { const n = (sm.match(/hreflang="en"/g) || []).length; if (n < real.length) failures.push(`sitemap.xml  hreflang em falta (${n}/${real.length})`); }
+    const rb = read('robots.txt');
+    if (!rb.includes('Sitemap: https://www.casadosruis.com/sitemap.xml')) failures.push('robots.txt  sem a linha Sitemap');
+  }
 } finally {
   await browser.close();
   server.close();
+}
+if (process.argv.includes('--lighthouse') && !failures.length) {
+  const srv = await serve();
+  fs.mkdirSync(path.join(ROOT, '.lighthouse'), { recursive: true });
+  const rows = [];
+  for (const u of ['/', '/quartos/', '/reservas/']) {
+    const out = path.join(ROOT, '.lighthouse', u.replace(/\W/g, '_') + '.json');
+    const r = spawnSync('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',
+      '--only-categories=performance,accessibility,best-practices,seo', `--chrome-path=${chromium.executablePath()}`,
+      '--chrome-flags=--headless=new --no-sandbox'], { encoding: 'utf8' });
+    if (r.status !== 0 || !fs.existsSync(out)) { failures.push(`${u}  lighthouse falhou: ${(r.stderr || '').slice(-300)}`); continue; }
+    const j = JSON.parse(fs.readFileSync(out, 'utf8'));
+    const sc = (k) => Math.round(j.categories[k].score * 100);
+    const lcp = j.audits['largest-contentful-paint'].numericValue, cls = j.audits['cumulative-layout-shift'].numericValue;
+    rows.push(`| ${u} | ${sc('performance')} | ${sc('accessibility')} | ${sc('best-practices')} | ${sc('seo')} | ${(lcp / 1000).toFixed(2)} s | ${cls.toFixed(3)} |`);
+    if (sc('performance') < 90) failures.push(`${u}  desempenho ${sc('performance')} < 90`);
+    if (sc('accessibility') < 95) failures.push(`${u}  acessibilidade ${sc('accessibility')} < 95`);
+    if (sc('best-practices') < 95) failures.push(`${u}  melhores práticas ${sc('best-practices')} < 95`);
+    if (lcp > 2500) failures.push(`${u}  LCP ${(lcp / 1000).toFixed(2)} s > 2.5 s`);
+    if (cls > 0.1) failures.push(`${u}  CLS ${cls.toFixed(3)} > 0.1`);
+  }
+  srv.close();
+  console.log('\n| Página | Desempenho | Acessibilidade | Boas práticas | SEO | LCP | CLS |\n|---|---|---|---|---|---|---|\n' + rows.join('\n'));
 }
 if (failures.length) { console.error('\nFALHAS:\n' + failures.map((f) => ' - ' + f).join('\n')); process.exit(1); }
 console.log(`\nPASSA: ${pages.length} página(s)`);

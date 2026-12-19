@@ -65,7 +65,7 @@ async function pairChecks({ page, check }, url) {
   const alt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.getAttribute('href')])));
   const site = 'https://www.casadosruis.com';
   check('hreflang pt-PT, en e x-default', alt['pt-PT'] === site + pt && alt.en === site + enUrl && alt['x-default'] === site + pt, JSON.stringify(alt));
-  const lang = await page.locator('a.lang').getAttribute('href');
+  const lang = new URL(await page.locator('a.lang').getAttribute('href'), page.url()).pathname;
   check('seletor de idioma leva à página gémea', lang === twin, `(${lang} em vez de ${twin})`);
   if (en) {
     const text = await page.locator('body').innerText();

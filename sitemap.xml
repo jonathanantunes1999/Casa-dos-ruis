@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.casadosruis.com/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/a-casa/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/a-casa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/the-house/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/a-casa/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/the-house/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/a-casa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/the-house/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/a-casa/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/quartos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/quartos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/rooms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/quartos/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/rooms/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/quartos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/rooms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/quartos/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/vinho-e-douro/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/vinho-e-douro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/wine-and-douro/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/vinho-e-douro/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/wine-and-douro/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/vinho-e-douro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/wine-and-douro/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/vinho-e-douro/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/galeria/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/galeria/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/galeria/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/gallery/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/galeria/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/galeria/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/reservas/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/reservas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/booking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/reservas/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/booking/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/reservas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/booking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/reservas/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/contactos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/contactos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/contactos/"/>
+  </url>
+  <url>
+    <loc>https://www.casadosruis.com/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.casadosruis.com/contactos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.casadosruis.com/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.casadosruis.com/contactos/"/>
+  </url>
+</urlset>
