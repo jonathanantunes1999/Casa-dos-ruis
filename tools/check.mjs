@@ -96,6 +96,9 @@ try {
       try { ld = JSON.parse(seo.ld[0]); } catch { /* inválido */ }
       check('JSON-LD válido (LodgingBusiness com contactos reais)', !!ld && ld['@type'] === 'LodgingBusiness' && String(ld.telephone).includes('+351925968305') && ld.address?.streetAddress === 'Rua Abel Barradas n.º 32' && ld.address?.postalCode === '5120-398');
     }
+    const icon = await page.evaluate(() => document.querySelector('link[rel="icon"]')?.href || '');
+    const iconOk = icon ? (await page.request.get(icon)).status() === 200 : false;
+    check('favicon existe e carrega (evita erro 404 no browser)', iconOk, `(${icon})`);
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -129,7 +132,7 @@ if (process.argv.includes('--lighthouse') && !failures.length) {
     const out = path.join(ROOT, '.lighthouse', u.replace(/\W/g, '_') + '.json');
     const r = spawnSync('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',
       '--only-categories=performance,accessibility,best-practices,seo', `--chrome-path=${chromium.executablePath()}`,
-      '--chrome-flags=--headless=new --no-sandbox'], { encoding: 'utf8' });
+      '--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage', '--max-wait-for-load=45000'], { encoding: 'utf8' });
     if (r.status !== 0 || !fs.existsSync(out)) { failures.push(`${u}  lighthouse falhou: ${(r.stderr || '').slice(-300)}`); continue; }
     const j = JSON.parse(fs.readFileSync(out, 'utf8'));
     const sc = (k) => Math.round(j.categories[k].score * 100);
