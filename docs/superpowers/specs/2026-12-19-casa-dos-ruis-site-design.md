@@ -51,7 +51,7 @@ Escolhida: A, em 2026-12-19, pelo Jonathan. Razões: o dono ainda não confirmou
 - HTML, CSS e JS simples, sem framework nem build. Ficheiros editáveis à mão pelo Jonathan.
 - Páginas: Início, A Casa, Quartos, Vinho e Douro, Galeria, Reservas, Contactos. Ementa do restaurante fica como link para o site existente, porque é de outro negócio.
 - Português e inglês, em pastas separadas (`/` e `/en/`) com seletor no cabeçalho. Se o dono não quiser inglês, remove-se a pasta.
-- Direção visual: fundo escuro tipo tinta e pedra, tons quentes dourados (retirados dos quartos), fotografia grande, muito espaço. Tipografia sóbria, num par de duas famílias. Paleta final decidida na construção, com o logo como referência.
+- Direção visual: ver a secção "Sistema de design" abaixo.
 - Fotos: reaproveitar só as boas. Onde faltar fotografia de vinho, usar uma imagem reservada e marcada claramente como "a substituir".
 - Textos novos em tom caloroso e direto, em vez do tom de registo de turismo. O texto antigo serve de base de factos.
 - Formulário de reserva (datas, número de pessoas, nome, contacto) enviado por email, com botão de WhatsApp ao lado. Serviço de envio de formulário fica à escolha do construtor, desde que gratuito ou barato.
@@ -60,5 +60,44 @@ Escolhida: A, em 2026-12-19, pelo Jonathan. Razões: o dono ainda não confirmou
 ## Em aberto, para o construtor
 
 - Hosting e como migrar o domínio sem tirar o email do ar.
-- Paleta e fontes finais.
 - Estrutura exata de cada página.
+
+## Sistema de design (resultado da pesquisa com as skills de design)
+
+Ponto de partida: pesquisa de design para "hotel boutique de vinho de luxo". A base de dados devolveu para Hotel/Hospitality uma paleta clara azul-marinho e dourado. Não serve, porque o logo é branco e só funciona sobre fundo escuro. Aproveitei da pesquisa só o que encaixa: foco em "warm neutrals + dourado + acento da marca", estilo minimalista e espaçoso, e o aviso a evitar "fotografia fraca + reservas complicadas".
+
+**Estilo.** Minimalista, espaçoso, editorial. Fotografia grande a mandar. Movimento subtil: revelar ao fazer scroll (300 a 400 ms, deslocamento de 12 px), desligado com `prefers-reduced-motion`. Sem vidro, sem gradientes pesados, sem sombras, sem cantos exagerados.
+
+**Cor** (tokens CSS, nunca valores soltos nos componentes):
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--bg` | `#14110F` | fundo base, tinta quente |
+| `--surface` | `#1D1915` | cartões e faixas |
+| `--stone` | `#2A2520` | separadores e fundos alternados |
+| `--text` | `#F3EEE6` | texto principal |
+| `--muted` | `#B8AFA2` | texto secundário |
+| `--gold` | `#C9A961` | acento e links |
+| `--wine` | `#6B1E2B` | botão principal (a uva do logo), texto branco |
+
+Os contrastes principais passam 4.5:1 e serão confirmados com ferramenta na construção. Valores são propostas minhas a afinar com as fotografias reais.
+
+**Tipografia.** Cormorant nos títulos (elegante, luxo) e Montserrat no corpo. Fontes alojadas no próprio site em `woff2`, só os pesos usados, para ficar abaixo de 100 KB e evitar pedidos a terceiros. Corpo a 16 px, altura de linha 1.5.
+
+**Padrões de página.**
+- Início: hero em ecrã inteiro com fotografia, frase curta e botão de reserva; faixa "A casa"; quartos; vinho e Douro; prova social (só se houver avaliações reais); chamada final à reserva.
+- Reservas: formulário curto com etiquetas visíveis (nunca só placeholder), datas, pessoas, contacto, estado de envio (a enviar, sucesso, erro) e botão de WhatsApp ao lado.
+- Botão de reserva fixo no telemóvel. Alvos de toque com pelo menos 44 px.
+
+**Anti-"aspeto de IA".** Nada de roxo, gradientes, cartões todos iguais nem texto de enchimento. Usar conteúdo real desde o início.
+
+## Orçamentos de performance e qualidade
+
+- LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, Lighthouse de desempenho ≥ 90 no telemóvel.
+- Imagens em AVIF ou WebP, com `width` e `height`, `srcset`, `loading="lazy"` abaixo da dobra e `fetchpriority="high"` só na imagem do hero. Cada imagem acima da dobra abaixo de 200 KB.
+- CSS abaixo de 50 KB comprimido, JavaScript mínimo (menu, galeria, formulário), fontes abaixo de 100 KB.
+- Acessibilidade WCAG 2.1 AA: navegação por teclado, foco visível, `alt` em todas as imagens, estrutura de títulos correta, um `h1` por página.
+
+## Verificação (critério de "feito")
+
+Cada página abre sem erros na consola e vê-se bem a 320, 768, 1024 e 1440 px. O formulário recusa entradas inválidas e mostra estado de envio. Lighthouse corrido no telemóvel cumpre os orçamentos acima, com os números registados. Só se mexe no que o pedido exige, sem código a mais.
