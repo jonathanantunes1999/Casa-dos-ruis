@@ -78,4 +78,12 @@ export const pageChecks = {
     check('cada quarto liga a /reservas/', rooms.every((r) => r.book));
     await commonChecks(ctx, '/quartos/');
   },
+  '/vinho-e-douro/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 Vinho e Douro', (await page.locator('h1').innerText()).trim() === 'Vinho e Douro');
+    const ph = await page.locator('[data-placeholder="substituir"] img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') || ''));
+    check('imagem reservada com alt', ph.length >= 1 && ph.every((a) => a.length > 5), JSON.stringify(ph));
+    check('liga a /reservas/', (await page.locator('main a[href="/reservas/"]').count()) >= 1);
+    await commonChecks(ctx, '/vinho-e-douro/');
+  },
 };
