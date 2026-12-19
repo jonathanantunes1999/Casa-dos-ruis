@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const run = promisify(execFile);
 import { pageChecks } from './page-checks.mjs';
 
 const require = createRequire(import.meta.url);
@@ -111,6 +113,9 @@ try {
     console.log(`${failures.some((f) => f.startsWith(url + ' ')) ? 'x' : 'ok'}  ${url}`);
   }
   if (!only) {
+    const cat = ['tokens', 'base', 'components'].map((n) => fs.readFileSync(path.join(ROOT, 'css', n + '.css'), 'utf8')).join('');
+    const site = fs.existsSync(path.join(ROOT, 'css/site.css')) ? fs.readFileSync(path.join(ROOT, 'css/site.css'), 'utf8') : null;
+    if (site !== cat) failures.push('css/site.css  em falta ou desatualizado (correr: sh tools/build-css.sh)');
     const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '');
     const sm = read('sitemap.xml');
     const real = pages.filter((p) => p.url !== '/404.html').map((p) => p.url);
@@ -130,10 +135,11 @@ if (process.argv.includes('--lighthouse') && !failures.length) {
   const rows = [];
   for (const u of ['/', '/quartos/', '/reservas/']) {
     const out = path.join(ROOT, '.lighthouse', u.replace(/\W/g, '_') + '.json');
-    const r = spawnSync('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',
+    let r;
+    try { r = await run('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',
       '--only-categories=performance,accessibility,best-practices,seo', `--chrome-path=${chromium.executablePath()}`,
-      '--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage', '--max-wait-for-load=45000'], { encoding: 'utf8' });
-    if (r.status !== 0 || !fs.existsSync(out)) { failures.push(`${u}  lighthouse falhou: ${(r.stderr || '').slice(-300)}`); continue; }
+      '--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage', '--max-wait-for-load=45000'], { timeout: 240000 }); } catch (e) { failures.push(`${u}  lighthouse falhou: ${String(e.stderr || e.message).slice(-300)}`); continue; }
+    if (!fs.existsSync(out)) { failures.push(`${u}  lighthouse sem resultado`); continue; }
     const j = JSON.parse(fs.readFileSync(out, 'utf8'));
     const sc = (k) => Math.round(j.categories[k].score * 100);
     const lcp = j.audits['largest-contentful-paint'].numericValue, cls = j.audits['cumulative-layout-shift'].numericValue;
