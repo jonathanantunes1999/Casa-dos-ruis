@@ -1,5 +1,5 @@
 // Verificações específicas de cada página. Chave: caminho (URL) da página.
-// Cada função recebe ({ page, check, base, browser }) e regista resultados com check(nome, condição, detalhe).
+// Cada função recebe ({ page, check, base, browser, state }) e regista resultados com check(nome, condição, detalhe).
 
 // Verificações comuns de cabeçalho/rodapé/imagens, usadas por todas as páginas.
 async function commonChecks({ page, check, base, browser }, url, opts = {}) {
@@ -53,151 +53,203 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   await mob.close();
 }
 
-export const pageChecks = {
-  '/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 do Início', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
-    await commonChecks(ctx, '/');
-  },
-  '/a-casa/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 A Casa', (await page.locator('h1').innerText()).trim() === 'A Casa');
-    const t = await page.locator('main').innerText();
-    check('menciona Jardim Conde Ferreira', t.includes('Jardim Conde Ferreira'));
-    check('menciona Rua Abel Barradas', t.includes('Rua Abel Barradas'));
-    await commonChecks(ctx, '/a-casa/');
-  },
-  '/quartos/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 Quartos', (await page.locator('h1').innerText()).trim() === 'Quartos');
-    const rooms = await page.locator('.room').evaluateAll((els) => els.map((e) => ({
-      name: e.querySelector('h2')?.innerText || '',
-      alt: e.querySelector('img')?.getAttribute('alt') || '',
-      book: !!e.querySelector('a[href="/reservas/"]'),
-    })));
-    check('exatamente 5 quartos', rooms.length === 5, `(${rooms.length})`);
-    check('3 duplos e 2 suites', rooms.filter((r) => /Duplo/.test(r.name)).length === 3 && rooms.filter((r) => /Suite/.test(r.name)).length === 2, JSON.stringify(rooms.map((r) => r.name)));
-    check('cada quarto tem imagem com alt', rooms.every((r) => r.alt.length > 5));
-    check('cada quarto liga a /reservas/', rooms.every((r) => r.book));
-    await commonChecks(ctx, '/quartos/');
-  },
-  '/vinho-e-douro/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 Vinho e Douro', (await page.locator('h1').innerText()).trim() === 'Vinho e Douro');
-    const ph = await page.locator('[data-placeholder="substituir"] img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') || ''));
-    check('imagem reservada com alt', ph.length >= 1 && ph.every((a) => a.length > 5), JSON.stringify(ph));
-    check('liga a /reservas/', (await page.locator('main a[href="/reservas/"]').count()) >= 1);
-    await commonChecks(ctx, '/vinho-e-douro/');
-  },
-  '/galeria/': async (ctx) => {
-    const { page, check, base, browser } = ctx;
-    check('h1 Galeria', (await page.locator('h1').innerText()).trim() === 'Galeria');
-    const n = await page.locator('.gallery-item').count();
-    check('entre 12 e 24 itens', n >= 12 && n <= 24, `(${n})`);
-    const hrefs = await page.locator('.gallery-item').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-    const banned = ['casa-01.', 'casa-10.', 'casa-20.', 'casa-30.', 'casa-40.', 'casa-52.', 'casa-93.'];
-    check('sem fotos excluídas (portas, fachada com carro, texto)', !hrefs.some((h) => banned.some((b) => h.includes(b))));
-    check('cada item é link direto para a imagem grande', hrefs.every((h) => /\.webp$/.test(h)));
+// ---------- Pares PT/EN ----------
+const PAIRS = { '/': '/en/', '/a-casa/': '/en/the-house/', '/quartos/': '/en/rooms/', '/vinho-e-douro/': '/en/wine-and-douro/', '/galeria/': '/en/gallery/', '/reservas/': '/en/booking/', '/contactos/': '/en/contact/' };
+const TWIN = { ...PAIRS, ...Object.fromEntries(Object.entries(PAIRS).map(([k, v]) => [v, k])) };
 
-    const item = page.locator('.gallery-item').nth(2);
-    await item.focus(); await page.keyboard.press('Enter');
-    const dlg = page.locator('dialog.lightbox');
-    check('Enter abre o lightbox', await dlg.evaluate((d) => d.open));
-    check('foco dentro do diálogo', await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox')));
-    let inside = true;
-    for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); inside = inside && (await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox'))); }
-    check('Tab nunca sai do diálogo', inside);
-    const before = await dlg.locator('img').getAttribute('src');
-    await page.keyboard.press('ArrowRight');
-    check('seta direita muda de foto', (await dlg.locator('img').getAttribute('src')) !== before);
-    await page.keyboard.press('ArrowLeft');
-    check('seta esquerda volta', (await dlg.locator('img').getAttribute('src')) === before);
-    await page.keyboard.press('Escape');
-    check('Esc fecha', !(await dlg.evaluate((d) => d.open)));
-    check('foco volta ao item aberto', await item.evaluate((e) => e === document.activeElement));
+// Cada página tem hreflang para a gémea, seletor de idioma para a gémea, e o inglês não tem palavras portuguesas.
+async function pairChecks({ page, check }, url) {
+  const twin = TWIN[url];
+  const en = url.startsWith('/en/');
+  const pt = en ? twin : url, enUrl = en ? url : twin;
+  const alt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.getAttribute('href')])));
+  const site = 'https://www.casadosruis.com';
+  check('hreflang pt-PT, en e x-default', alt['pt-PT'] === site + pt && alt.en === site + enUrl && alt['x-default'] === site + pt, JSON.stringify(alt));
+  const lang = await page.locator('a.lang').getAttribute('href');
+  check('seletor de idioma leva à página gémea', lang === twin, `(${lang} em vez de ${twin})`);
+  if (en) {
+    const text = await page.locator('body').innerText();
+    const m = text.match(/\b(Reservar|Quartos|Galeria|Contactos|Pedir|Saltar|Siga-nos|Todos os direitos|Casa de banho)\b/);
+    check('inglês sem palavras portuguesas', !m, m ? `(${m[0]})` : '');
+  }
+}
 
-    const noJs = await browser.newContext({ javaScriptEnabled: false });
-    const p1 = await noJs.newPage(); await p1.goto(base + '/galeria/');
-    check('sem JS não existe diálogo, só links', (await p1.locator('dialog').count()) === 0 && (await p1.locator('.gallery-item[href]').count()) === n);
-    await noJs.close();
-    await commonChecks(ctx, '/galeria/');
-  },
-  '/reservas/': async (ctx) => {
-    const { page, check, base, browser, state } = ctx;
-    check('h1 Reservar', (await page.locator('h1').innerText()).trim() === 'Reservar');
+// ---------- Formulário de reservas (PT e EN) ----------
+const PT_BOOK = { h1: 'Reservar', sending: 'A enviar', success: 'Pedido enviado', failure: 'Não foi possível', mail: 'Pedido de reserva' };
+const EN_BOOK = { h1: 'Book', sending: 'Sending', success: 'Request sent', failure: 'Could not send', mail: 'Booking request' };
+
+async function bookingChecks(ctx, url, S) {
+  const { page, check, state } = ctx;
+  check('h1 do formulário', (await page.locator('h1').innerText()).trim() === S.h1);
+  const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+  const ok = { nome: 'Ana Silva', contacto: '912345678', entrada: iso(10), saida: iso(12), pessoas: '2', mensagem: '' };
+
+  // validate() puro
+  const cases = await page.evaluate(async ({ ok }) => {
     const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-    const ok = { nome: 'Ana Silva', contacto: '912345678', entrada: iso(10), saida: iso(12), pessoas: '2', mensagem: '' };
+    const { validate } = await import('/js/reservas.js');
+    const v = (o) => validate({ ...ok, ...o });
+    return {
+      valido: v({}), saidaIgual: v({ saida: ok.entrada }), saidaAntes: v({ saida: iso(9) }),
+      entradaPassado: v({ entrada: iso(-1), saida: iso(2) }), p0: v({ pessoas: '0' }), p11: v({ pessoas: '11' }),
+      pVazio: v({ pessoas: '' }), nomeLongo: v({ nome: 'a'.repeat(81) }), nomeVazio: v({ nome: '  ' }),
+      contactoMau: v({ contacto: 'abc' }), email: v({ contacto: 'ana@exemplo.pt' }), tel: v({ contacto: '+351 912 345 678' }),
+      msgLonga: v({ mensagem: 'x'.repeat(1001) }),
+    };
+  }, { ok });
+  check('válido passa', cases.valido.ok === true && Object.keys(cases.valido.errors).length === 0);
+  check('saída igual à entrada recusada', !cases.saidaIgual.ok && !!cases.saidaIgual.errors.saida);
+  check('saída antes da entrada recusada', !cases.saidaAntes.ok && !!cases.saidaAntes.errors.saida);
+  check('entrada no passado recusada', !!cases.entradaPassado.errors.entrada);
+  check('0, 11 e vazio pessoas recusados', !!cases.p0.errors.pessoas && !!cases.p11.errors.pessoas && !!cases.pVazio.errors.pessoas);
+  check('nome com 81 caracteres ou vazio recusado', !!cases.nomeLongo.errors.nome && !!cases.nomeVazio.errors.nome);
+  check('contacto inválido recusado, email e telefone aceites', !!cases.contactoMau.errors.contacto && cases.email.ok && cases.tel.ok);
+  check('mensagem com mais de 1000 caracteres recusada', !!cases.msgLonga.errors.mensagem);
+  const mailto = await page.evaluate(async (v) => (await import('/js/reservas.js')).buildMailto(v), ok);
+  check('buildMailto aponta para geral@casadosruis.com com os dados', mailto.startsWith('mailto:geral@casadosruis.com?subject=') && mailto.includes(encodeURIComponent('Ana Silva')));
 
-    // validate() puro
-    const cases = await page.evaluate(async ({ ok }) => {
-      const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-      const { validate } = await import('/js/reservas.js');
-      const v = (o) => validate({ ...ok, ...o });
-      return {
-        valido: v({}), saidaIgual: v({ saida: ok.entrada }), saidaAntes: v({ saida: iso(9) }),
-        entradaPassado: v({ entrada: iso(-1), saida: iso(2) }), p0: v({ pessoas: '0' }), p11: v({ pessoas: '11' }),
-        pVazio: v({ pessoas: '' }), nomeLongo: v({ nome: 'a'.repeat(81) }), nomeVazio: v({ nome: '  ' }),
-        contactoMau: v({ contacto: 'abc' }), email: v({ contacto: 'ana@exemplo.pt' }), tel: v({ contacto: '+351 912 345 678' }),
-        msgLonga: v({ mensagem: 'x'.repeat(1001) }),
-      };
-    }, { ok });
-    check('válido passa', cases.valido.ok === true && Object.keys(cases.valido.errors).length === 0);
-    check('saída igual à entrada recusada', !cases.saidaIgual.ok && !!cases.saidaIgual.errors.saida);
-    check('saída antes da entrada recusada', !cases.saidaAntes.ok && !!cases.saidaAntes.errors.saida);
-    check('entrada no passado recusada', !!cases.entradaPassado.errors.entrada);
-    check('0, 11 e vazio pessoas recusados', !!cases.p0.errors.pessoas && !!cases.p11.errors.pessoas && !!cases.pVazio.errors.pessoas);
-    check('nome com 81 caracteres ou vazio recusado', !!cases.nomeLongo.errors.nome && !!cases.nomeVazio.errors.nome);
-    check('contacto inválido recusado, email e telefone aceites', !!cases.contactoMau.errors.contacto && cases.email.ok && cases.tel.ok);
-    check('mensagem com mais de 1000 caracteres recusada', !!cases.msgLonga.errors.mensagem);
-    const mailto = await page.evaluate(async (ok) => (await import('/js/reservas.js')).buildMailto(ok), ok);
-    check('buildMailto aponta para geral@casadosruis.com com os dados', mailto.startsWith('mailto:geral@casadosruis.com?subject=') && mailto.includes(encodeURIComponent('Ana Silva')));
+  check('email com assunto no idioma da página', decodeURIComponent(mailto).includes(S.mail), mailto.slice(0, 80));
 
-    // etiquetas visíveis
-    const labels = await page.locator('#reserva input, #reserva textarea').evaluateAll((els) => els.map((e) => (document.querySelector(`label[for="${e.id}"]`)?.innerText || '').trim()));
-    check('cada campo tem etiqueta visível', labels.length === 6 && labels.every((l) => l.length > 1), JSON.stringify(labels));
+  // etiquetas visíveis
+  const labels = await page.locator('#reserva input, #reserva textarea').evaluateAll((els) => els.map((e) => (document.querySelector(`label[for="${e.id}"]`)?.innerText || '').trim()));
+  check('cada campo tem etiqueta visível', labels.length === 6 && labels.every((l) => l.length > 1), JSON.stringify(labels));
 
-    // interface: formulário vazio mostra erros junto aos campos e não envia
-    let posts = 0;
-    await page.route('**/__test/reservas', async (route) => { posts++; await route.fulfill({ status: 200, body: '{}' }); });
-    await page.evaluate(() => { document.getElementById('reserva').dataset.endpoint = '/__test/reservas'; });
-    await page.locator('#reserva button[type=submit]').click();
-    const errs = await page.locator('#reserva [aria-invalid="true"]').evaluateAll((els) => els.map((e) => (document.getElementById(e.getAttribute('aria-describedby') || '')?.innerText || '').trim()));
-    check('erros junto aos campos obrigatórios', errs.length >= 5 && errs.every((t) => t.length > 5), JSON.stringify(errs));
-    check('nada enviado com erros', posts === 0);
+  // interface: formulário vazio mostra erros junto aos campos e não envia
+  let posts = 0;
+  await page.route('**/__test/reservas', async (route) => { posts++; await route.fulfill({ status: 200, body: '{}' }); });
+  await page.evaluate(() => { document.getElementById('reserva').dataset.endpoint = '/__test/reservas'; });
+  await page.locator('#reserva button[type=submit]').click();
+  const errs = await page.locator('#reserva [aria-invalid="true"]').evaluateAll((els) => els.map((e) => (document.getElementById(e.getAttribute('aria-describedby') || '')?.innerText || '').trim()));
+  check('erros junto aos campos obrigatórios', errs.length >= 5 && errs.every((t) => t.length > 5), JSON.stringify(errs));
+  check('nada enviado com erros', posts === 0);
 
-    // WhatsApp acompanha o formulário
-    await page.fill('#nome', ok.nome); await page.fill('#contacto', ok.contacto);
-    await page.fill('#entrada', ok.entrada); await page.fill('#saida', ok.saida); await page.fill('#pessoas', ok.pessoas);
-    const wa = await page.locator('#whatsapp').getAttribute('href');
-    check('WhatsApp traz datas e pessoas', wa.startsWith('https://wa.me/351925968305?text=') && wa.includes(encodeURIComponent(ok.entrada)) && wa.includes(encodeURIComponent(ok.saida)));
+  // WhatsApp acompanha o formulário
+  await page.fill('#nome', ok.nome); await page.fill('#contacto', ok.contacto);
+  await page.fill('#entrada', ok.entrada); await page.fill('#saida', ok.saida); await page.fill('#pessoas', ok.pessoas);
+  const wa = await page.locator('#whatsapp').getAttribute('href');
+  check('WhatsApp traz datas e pessoas', wa.startsWith('https://wa.me/351925968305?text=') && wa.includes(encodeURIComponent(ok.entrada)) && wa.includes(encodeURIComponent(ok.saida)));
 
-    // envio válido: "A enviar…" e depois sucesso
-    await page.unroute('**/__test/reservas');
-    await page.route('**/__test/reservas', async (route) => { posts++; await new Promise((r) => setTimeout(r, 400)); await route.fulfill({ status: 200, body: '{}' }); });
-    await page.locator('#reserva button[type=submit]').click();
-    check('mostra A enviar…', (await page.locator('#estado').innerText()).includes('A enviar'));
-    await page.waitForFunction(() => document.getElementById('estado').innerText.includes('Pedido enviado'), null, { timeout: 5000 }).catch(() => {});
-    check('mostra sucesso', (await page.locator('#estado').innerText()).includes('Pedido enviado'));
-    check('enviou 1 pedido', posts === 1, `(${posts})`);
+  // envio válido: "A enviar…" e depois sucesso
+  await page.unroute('**/__test/reservas');
+  await page.route('**/__test/reservas', async (route) => { posts++; await new Promise((r) => setTimeout(r, 400)); await route.fulfill({ status: 200, body: '{}' }); });
+  await page.locator('#reserva button[type=submit]').click();
+  check('mostra o estado de envio', (await page.locator('#estado').innerText()).includes(S.sending));
+  await page.waitForFunction((t) => document.getElementById('estado').innerText.includes(t), S.success, { timeout: 5000 }).catch(() => {});
+  check('mostra sucesso', (await page.locator('#estado').innerText()).includes(S.success));
+  check('enviou 1 pedido', posts === 1, `(${posts})`);
 
-    // falha do servidor: erro e WhatsApp em destaque
-    state.expectNetworkErrors = true;
-    await page.unroute('**/__test/reservas');
-    await page.route('**/__test/reservas', (route) => route.fulfill({ status: 500, body: 'erro' }));
-    await page.locator('#reserva button[type=submit]').click();
-    await page.waitForFunction(() => /Não foi possível/.test(document.getElementById('estado').innerText), null, { timeout: 5000 }).catch(() => {});
-    check('erro de servidor mostra mensagem', /Não foi possível/.test(await page.locator('#estado').innerText()));
-    check('WhatsApp destacado após erro', await page.locator('#whatsapp').evaluate((e) => e.classList.contains('is-highlight')));
-    await commonChecks(ctx, '/reservas/', { sticky: false });
-  },
-  '/contactos/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 Contactos', (await page.locator('h1').innerText()).trim() === 'Contactos');
-    const t = await page.locator('main').innerText();
-    check('morada real', t.includes('Rua Abel Barradas') && t.includes('5120-398 Tabuaço'));
-    check('os dois telemóveis e o email', t.includes('+351 925 968 305') && t.includes('+351 912 507 828') && t.includes('geral@casadosruis.com'));
-    check('links tel e mailto', (await page.locator('main a[href="tel:+351925968305"]').count()) === 1 && (await page.locator('main a[href="mailto:geral@casadosruis.com"]').count()) === 1);
-    check('mapa por link, sem iframe', (await page.locator('main a[href^="https://www.google.com/maps"]').count()) === 1 && (await page.locator('iframe').count()) === 0);
-    await commonChecks(ctx, '/contactos/');
-  },
+  // falha do servidor: erro e WhatsApp em destaque
+  state.expectNetworkErrors = true;
+  await page.unroute('**/__test/reservas');
+  await page.route('**/__test/reservas', (route) => route.fulfill({ status: 500, body: 'erro' }));
+  await page.locator('#reserva button[type=submit]').click();
+  await page.waitForFunction((f) => new RegExp(f).test(document.getElementById('estado').innerText), S.failure, { timeout: 5000 }).catch(() => {});
+  check('erro de servidor mostra mensagem', new RegExp(S.failure).test(await page.locator('#estado').innerText()));
+  check('WhatsApp destacado após erro', await page.locator('#whatsapp').evaluate((e) => e.classList.contains('is-highlight')));
+  await commonChecks(ctx, url, { sticky: false });
+}
+
+// ---------- Galeria (PT e EN) ----------
+async function galleryChecks(ctx, url, h1) {
+  const { page, check, base, browser } = ctx;
+  check('h1 da galeria', (await page.locator('h1').innerText()).trim() === h1);
+  const n = await page.locator('.gallery-item').count();
+  check('entre 12 e 24 itens', n >= 12 && n <= 24, `(${n})`);
+  const hrefs = await page.locator('.gallery-item').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  const banned = ['casa-01.', 'casa-10.', 'casa-20.', 'casa-30.', 'casa-40.', 'casa-52.', 'casa-93.'];
+  check('sem fotos excluídas (portas, fachada com carro, texto)', !hrefs.some((h) => banned.some((b) => h.includes(b))));
+  check('cada item é link direto para a imagem grande', hrefs.every((h) => /\.webp$/.test(h)));
+
+  const item = page.locator('.gallery-item').nth(2);
+  await item.focus(); await page.keyboard.press('Enter');
+  const dlg = page.locator('dialog.lightbox');
+  check('Enter abre o lightbox', await dlg.evaluate((d) => d.open));
+  check('foco dentro do diálogo', await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox')));
+  let inside = true;
+  for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); inside = inside && (await page.evaluate(() => !!document.activeElement.closest('dialog.lightbox'))); }
+  check('Tab nunca sai do diálogo', inside);
+  const before = await dlg.locator('img').getAttribute('src');
+  await page.keyboard.press('ArrowRight');
+  check('seta direita muda de foto', (await dlg.locator('img').getAttribute('src')) !== before);
+  await page.keyboard.press('ArrowLeft');
+  check('seta esquerda volta', (await dlg.locator('img').getAttribute('src')) === before);
+  await page.keyboard.press('Escape');
+  check('Esc fecha', !(await dlg.evaluate((d) => d.open)));
+  check('foco volta ao item aberto', await item.evaluate((e) => e === document.activeElement));
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const p1 = await noJs.newPage(); await p1.goto(base + url);
+  check('sem JS não existe diálogo, só links', (await p1.locator('dialog').count()) === 0 && (await p1.locator('.gallery-item[href]').count()) === n);
+  await noJs.close();
+  await commonChecks(ctx, url);
+}
+
+// ---------- Quartos (PT e EN) ----------
+async function roomsChecks(ctx, url, h1, duplo, suite) {
+  const { page, check } = ctx;
+  check('h1 dos quartos', (await page.locator('h1').innerText()).trim() === h1);
+  const rooms = await page.locator('.room').evaluateAll((els) => els.map((e) => ({
+    name: e.querySelector('h2')?.innerText || '',
+    alt: e.querySelector('img')?.getAttribute('alt') || '',
+    book: !!e.querySelector('a[href$="/reservas/"], a[href$="/booking/"]'),
+  })));
+  check('exatamente 5 quartos', rooms.length === 5, `(${rooms.length})`);
+  check('3 duplos e 2 suites', rooms.filter((r) => duplo.test(r.name)).length === 3 && rooms.filter((r) => suite.test(r.name)).length === 2, JSON.stringify(rooms.map((r) => r.name)));
+  check('cada quarto tem imagem com alt', rooms.every((r) => r.alt.length > 5));
+  check('cada quarto liga à reserva', rooms.every((r) => r.book));
+  await commonChecks(ctx, url);
+}
+
+async function contactChecks(ctx, url, h1) {
+  const { page, check } = ctx;
+  check('h1 dos contactos', (await page.locator('h1').innerText()).trim() === h1);
+  const t = await page.locator('main').innerText();
+  check('morada real', t.includes('Rua Abel Barradas') && t.includes('5120-398 Tabuaço'));
+  check('os dois telemóveis e o email', t.includes('+351 925 968 305') && t.includes('+351 912 507 828') && t.includes('geral@casadosruis.com'));
+  check('links tel e mailto', (await page.locator('main a[href="tel:+351925968305"]').count()) === 1 && (await page.locator('main a[href="mailto:geral@casadosruis.com"]').count()) === 1);
+  check('mapa por link, sem iframe', (await page.locator('main a[href^="https://www.google.com/maps"]').count()) === 1 && (await page.locator('iframe').count()) === 0);
+  await commonChecks(ctx, url);
+}
+
+async function textPage(ctx, url, h1, mustInclude = []) {
+  const { page, check } = ctx;
+  check('h1', (await page.locator('h1').innerText()).trim() === h1);
+  const t = await page.locator('main').innerText();
+  for (const s of mustInclude) check(`menciona ${s}`, t.includes(s));
+  await commonChecks(ctx, url);
+}
+
+async function wineChecks(ctx, url, h1) {
+  const { page, check } = ctx;
+  check('h1', (await page.locator('h1').innerText()).trim() === h1);
+  const ph = await page.locator('[data-placeholder="substituir"] img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') || ''));
+  check('imagem reservada com alt', ph.length >= 1 && ph.every((a) => a.length > 5), JSON.stringify(ph));
+  check('liga à reserva', (await page.locator('main a[href$="/reservas/"], main a[href$="/booking/"]').count()) >= 1);
+  await commonChecks(ctx, url);
+}
+
+const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
+
+export const pageChecks = {
+  '/': wrap('/', async (ctx) => {
+    ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
+    await commonChecks(ctx, '/');
+  }),
+  '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas'])),
+  '/quartos/': wrap('/quartos/', (c) => roomsChecks(c, '/quartos/', 'Quartos', /Duplo/, /Suite/)),
+  '/vinho-e-douro/': wrap('/vinho-e-douro/', (c) => wineChecks(c, '/vinho-e-douro/', 'Vinho e Douro')),
+  '/galeria/': wrap('/galeria/', (c) => galleryChecks(c, '/galeria/', 'Galeria')),
+  '/reservas/': wrap('/reservas/', (c) => bookingChecks(c, '/reservas/', PT_BOOK)),
+  '/contactos/': wrap('/contactos/', (c) => contactChecks(c, '/contactos/', 'Contactos')),
+
+  '/en/': wrap('/en/', async (ctx) => {
+    ctx.check('h1 do Início EN', (await ctx.page.locator('h1').innerText()).trim() === 'Sleep in the heart of the Douro wine region');
+    await commonChecks(ctx, '/en/');
+  }),
+  '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas'])),
+  '/en/rooms/': wrap('/en/rooms/', (c) => roomsChecks(c, '/en/rooms/', 'Rooms', /Double/, /Suite/)),
+  '/en/wine-and-douro/': wrap('/en/wine-and-douro/', (c) => wineChecks(c, '/en/wine-and-douro/', 'Wine and Douro')),
+  '/en/gallery/': wrap('/en/gallery/', (c) => galleryChecks(c, '/en/gallery/', 'Gallery')),
+  '/en/booking/': wrap('/en/booking/', (c) => bookingChecks(c, '/en/booking/', EN_BOOK)),
+  '/en/contact/': wrap('/en/contact/', (c) => contactChecks(c, '/en/contact/', 'Contact')),
 };

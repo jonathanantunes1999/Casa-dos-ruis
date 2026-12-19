@@ -39,10 +39,15 @@ export function validate(v, m = readMessages()) {
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
-const summary = (v) => [`Nome: ${v.nome}`, `Contacto: ${v.contacto}`, `Entrada: ${v.entrada}`, `Saída: ${v.saida}`, `Pessoas: ${v.pessoas}`, v.mensagem ? `Mensagem: ${v.mensagem}` : ''].filter(Boolean).join('\n');
+const isEn = () => document.documentElement.lang === 'en';
+const summary = (v) => (isEn()
+  ? [`Name: ${v.nome}`, `Contact: ${v.contacto}`, `Check-in: ${v.entrada}`, `Check-out: ${v.saida}`, `Guests: ${v.pessoas}`, v.mensagem ? `Message: ${v.mensagem}` : '']
+  : [`Nome: ${v.nome}`, `Contacto: ${v.contacto}`, `Entrada: ${v.entrada}`, `Saída: ${v.saida}`, `Pessoas: ${v.pessoas}`, v.mensagem ? `Mensagem: ${v.mensagem}` : '']
+).filter(Boolean).join('\n');
 
 export function buildMailto(v) {
-  return `mailto:${EMAIL}?subject=${encodeURIComponent(`Pedido de reserva - ${v.nome}`)}&body=${encodeURIComponent(summary(v))}`;
+  const subject = `${isEn() ? 'Booking request' : 'Pedido de reserva'} - ${v.nome}`;
+  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary(v))}`;
 }
 
 function init(form) {

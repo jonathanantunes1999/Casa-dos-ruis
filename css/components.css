@@ -119,3 +119,4 @@
 @media (min-width: 48rem) { .contact-grid { grid-template-columns: repeat(3, 1fr); } }
 .contact-grid p, .contact-grid li { color: var(--muted); }
 .contact-grid ul { list-style: none; margin: 0; padding: 0; }
+.field-error:lang(en):not(:empty)::before { content: "Error: "; }
