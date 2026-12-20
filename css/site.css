@@ -189,3 +189,7 @@ a { color: var(--gold); }
 @media (min-width: 40rem) { .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (min-width: 62rem) { .booking { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 .site-footer a, .contact-grid a, .aside-card a { overflow-wrap: anywhere; }
+
+/* Menu aberto no telemóvel: fundo sólido e sem botão fixo por cima */
+.menu-open .site-header { background: var(--bg); }
+.menu-open .sticky-cta { display: none; }

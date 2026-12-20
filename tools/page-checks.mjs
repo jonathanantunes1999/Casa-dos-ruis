@@ -54,14 +54,28 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   check('JS bloqueado não esconde o menu no telemóvel', await p5.locator('.nav a').first().isVisible());
   await broken.close();
 
+  // O ano no rodapé acompanha a data.
+  const yr = await browser.newContext();
+  await yr.clock.setFixedTime(new Date('2031-06-01T12:00:00Z'));
+  const p6 = await yr.newPage();
+  await p6.goto(base + url);
+  check('ano do rodapé acompanha a data', (await p6.locator('.legal').innerText()).includes('2031'));
+  await yr.close();
+
   // Menu móvel: abre com Enter, fecha com Esc.
   const mob = await browser.newContext({ viewport: { width: 375, height: 800 } });
   const p3 = await mob.newPage();
   await p3.goto(base + url);
   const t = p3.locator('.nav-toggle');
   check('menu móvel começa fechado', (await t.getAttribute('aria-expanded')) === 'false');
+  await p3.locator('main a, main button, main input').first().focus();
+  await p3.keyboard.press('Escape');
+  check('Esc fora do menu não rouba o foco', !(await p3.evaluate(() => document.activeElement.classList.contains('nav-toggle'))));
   await t.focus(); await p3.keyboard.press('Enter');
   check('menu abre com Enter', (await t.getAttribute('aria-expanded')) === 'true');
+  if (opts.sticky !== false) check('botão fixo escondido com o menu aberto', !(await p3.locator('.sticky-cta').isVisible()));
+  const hdrBg = await p3.locator('.site-header').evaluate((e) => getComputedStyle(e).backgroundColor);
+  check('cabeçalho com fundo sólido com o menu aberto', /^rgb\(/.test(hdrBg), `(${hdrBg})`);
   await p3.keyboard.press('Escape');
   check('menu fecha com Esc', (await t.getAttribute('aria-expanded')) === 'false');
   if (opts.sticky !== false) {
@@ -130,6 +144,8 @@ async function bookingChecks(ctx, url, S) {
 
   const formAttrs = await page.locator('#reserva').evaluate((f) => ({ a: f.getAttribute('action'), m: f.getAttribute('method'), e: f.getAttribute('enctype') }));
   check('formulário tem alternativa sem JS (mailto)', (formAttrs.a || '').startsWith('mailto:geral@casadosruis.com') && formAttrs.m === 'post' && formAttrs.e === 'text/plain', JSON.stringify(formAttrs));
+
+  check('campo de contacto sem teclado de email', (await page.locator('#contacto').getAttribute('inputmode')) !== 'email');
 
   // etiquetas visíveis
   const labels = await page.locator('#reserva input, #reserva textarea').evaluateAll((els) => els.map((e) => (document.querySelector(`label[for="${e.id}"]`)?.innerText || '').trim()));
@@ -236,6 +252,7 @@ async function contactChecks(ctx, url, h1) {
   check('morada real', t.includes('Rua Abel Barradas') && t.includes('5120-398 Tabuaço'));
   check('os dois telemóveis e o email', t.includes('+351 925 968 305') && t.includes('+351 912 507 828') && t.includes('geral@casadosruis.com'));
   check('links tel e mailto', (await page.locator('main a[href="tel:+351925968305"]').count()) === 1 && (await page.locator('main a[href="mailto:geral@casadosruis.com"]').count()) === 1);
+  check('link de WhatsApp', (await page.locator('main a[href^="https://wa.me/351925968305"]').count()) >= 1);
   check('mapa por link, sem iframe', (await page.locator('main a[href^="https://www.google.com/maps"]').count()) === 1 && (await page.locator('iframe').count()) === 0);
   await commonChecks(ctx, url);
 }
@@ -260,11 +277,16 @@ async function wineChecks(ctx, url, h1) {
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 export const pageChecks = {
+  '/404.html': async ({ page, check }) => {
+    check('404 sem ficheiros externos (funciona em qualquer subpasta)', (await page.locator('link[rel="stylesheet"], img, script[src]').count()) === 0);
+    check('404 tem estilo inline', (await page.locator('style').count()) >= 1);
+    check('404 liga ao início', (await page.locator('a[href="/"]').count()) >= 1);
+  },
   '/': wrap('/', async (ctx) => {
     ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
     await commonChecks(ctx, '/');
   }),
-  '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas'])),
+  '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'])),
   '/quartos/': wrap('/quartos/', (c) => roomsChecks(c, '/quartos/', 'Quartos', /Duplo/, /Suite/)),
   '/vinho-e-douro/': wrap('/vinho-e-douro/', (c) => wineChecks(c, '/vinho-e-douro/', 'Vinho e Douro')),
   '/galeria/': wrap('/galeria/', (c) => galleryChecks(c, '/galeria/', 'Galeria')),
@@ -275,7 +297,7 @@ export const pageChecks = {
     ctx.check('h1 do Início EN', (await ctx.page.locator('h1').innerText()).trim() === 'Sleep in the heart of the Douro wine region');
     await commonChecks(ctx, '/en/');
   }),
-  '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas'])),
+  '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'])),
   '/en/rooms/': wrap('/en/rooms/', (c) => roomsChecks(c, '/en/rooms/', 'Rooms', /Double/, /Suite/)),
   '/en/wine-and-douro/': wrap('/en/wine-and-douro/', (c) => wineChecks(c, '/en/wine-and-douro/', 'Wine and Douro')),
   '/en/gallery/': wrap('/en/gallery/', (c) => galleryChecks(c, '/en/gallery/', 'Gallery')),

@@ -99,7 +99,7 @@ try {
       check('JSON-LD válido (LodgingBusiness com contactos reais)', !!ld && ld['@type'] === 'LodgingBusiness' && String(ld.telephone).includes('+351925968305') && ld.address?.streetAddress === 'Rua Abel Barradas n.º 32' && ld.address?.postalCode === '5120-398');
     }
     const icon = await page.evaluate(() => document.querySelector('link[rel="icon"]')?.href || '');
-    const iconOk = icon ? (await page.request.get(icon)).status() === 200 : false;
+    const iconOk = icon ? (icon.startsWith('data:') || (await page.request.get(icon)).status() === 200) : false;
     check('favicon existe e carrega (evita erro 404 no browser)', iconOk, `(${icon})`);
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
