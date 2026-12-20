@@ -114,6 +114,11 @@ try {
     const mainText = await page.locator('main').innerText();
     const unsupported = /varanda|com duche|Ajudamos a organizar|provar e perguntar|piso de cima|balcony|with shower|help you organi[sz]e|taste and ask|Upstairs/i.exec(mainText);
     check('texto sem afirmações que o dono ainda não confirmou', !unsupported, unsupported ? `(${unsupported[0]})` : '');
+    const filler = /pensados ao detalhe|designed in detail|quase sempre|almost always|longe do barulho|away from the noise|com sossego|in peace at the end|fogão de sala/i.exec(mainText);
+    check('texto sem frases de enchimento', !filler, filler ? `(${filler[0]})` : '');
+    check('nome da casa como no logo (Rui\'s)', !/Casa dos Ruis/.test(mainText));
+    const oldest = (mainText.match(/mais antiga do mundo|oldest demarcated|oldest in the world/gi) || []).length;
+    check('"a região mais antiga do mundo" no máximo uma vez por página', oldest <= 1, `(${oldest})`);
     await page.setViewportSize({ width: 1440, height: 900 });
     if (pageChecks[url]) await pageChecks[url]({ page, check, base: BASE, browser, state });
     check('consola sem erros', errors.length === 0, errors.join(' | '));
