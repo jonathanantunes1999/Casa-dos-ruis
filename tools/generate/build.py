@@ -34,10 +34,12 @@ def home(lang):
       <div class="container hero-content">
         <h1>{s['h1']}</h1>
         <p class="lead">{s['lead']}</p>
-        <div class="hero-actions">
-          <a class="btn btn--wine" href="{U('reservas')}">{s['book']}</a>
-          <a class="btn btn--ghost" href="{U('quartos')}">{s['see']}</a>
-        </div>
+        <form class="hero-book" action="{U('reservas')}" method="get">
+          <div class="hero-book-field"><label for="hb-entrada">{s['bar_in']}</label><input id="hb-entrada" name="entrada" type="date" required></div>
+          <div class="hero-book-field"><label for="hb-saida">{s['bar_out']}</label><input id="hb-saida" name="saida" type="date" required></div>
+          <div class="hero-book-field hero-book-field--n"><label for="hb-pessoas">{s['bar_guests']}</label><input id="hb-pessoas" name="pessoas" type="number" min="1" max="10" value="2" inputmode="numeric" required></div>
+          <button class="btn btn--wine" type="submit">{s['bar_go']}</button>
+        </form>
       </div>
     </section>
 
@@ -99,7 +101,7 @@ def home(lang):
       </div>
     </section>
     </div>'''
-    write(U('home'), page(lang, 'home', s['title'], s['desc'], main))
+    write(U('home'), page(lang, 'home', s['title'], s['desc'], main, scripts=('/js/hero-book.js',)))
 
 def casa(lang):
     s = CASA[lang]; U = lambda k: u(k, lang)

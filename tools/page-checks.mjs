@@ -17,7 +17,7 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   check('rodapé com contactos reais', (await page.locator('.site-footer').innerText()).includes('+351 925 968 305'));
   check('cabeçalho sem botão Reservar (o botão está no hero e no fim da página)', (await page.locator('.site-header .btn--wine').count()) === 0);
   if (hero) {
-    const r = await page.locator('.hero a.btn--wine').first().boundingBox();
+    const r = await page.locator('.hero .btn--wine').first().boundingBox();
     check('botão de reserva visível acima da dobra no hero', !!r && r.y >= 0 && r.y < 900);
   }
 
@@ -450,6 +450,30 @@ async function editorialChecks(ctx, url) {
   check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"], .ed-strip a[href$="/zimmer/"], .ed-strip a[href$="/habitaciones/"], .ed-strip a[href$="/chambres/"]').count()) === 5);
 }
 
+// Barra de datas no hero: leva à página de reservas já preenchida; já não há dois botões lado a lado.
+async function heroBarChecks({ page, check, browser, base }, url, bookUrl) {
+  const f = await page.locator('.hero form.hero-book').evaluate((e) => ({
+    action: new URL(e.action).pathname, method: e.method,
+    names: [...e.querySelectorAll('input')].map((i) => i.name),
+    labels: [...e.querySelectorAll('input')].map((i) => (document.querySelector(`label[for="${i.id}"]`)?.textContent || '').trim()),
+    btn: (e.querySelector('button[type=submit]')?.textContent || '').trim(), min: e.querySelector('input[name=entrada]').min,
+  }));
+  check('barra de datas leva à página de reservas (GET)', f.action === bookUrl && f.method === 'get', JSON.stringify([f.action, f.method]));
+  check('campos entrada, saida e pessoas com etiqueta visível e botão com texto', JSON.stringify(f.names) === '["entrada","saida","pessoas"]' && f.labels.every((l) => l.length > 2) && f.btn.length > 5, JSON.stringify(f));
+  check('datas com mínimo = hoje', /^\d{4}-\d{2}-\d{2}$/.test(f.min), f.min);
+  check('hero sem os dois botões lado a lado', (await page.locator('.hero a.btn').count()) === 0);
+  const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await c.newPage();
+  await p.goto(base + url);
+  await p.fill('.hero-book input[name=entrada]', iso(20)); await p.fill('.hero-book input[name=saida]', iso(23)); await p.fill('.hero-book input[name=pessoas]', '3');
+  await Promise.all([p.waitForURL((u) => u.pathname === bookUrl), p.locator('.hero-book button[type=submit]').click()]);
+  await p.waitForLoadState('load');
+  const got = await p.evaluate(() => ({ e: document.getElementById('entrada').value, s: document.getElementById('saida').value, n: document.getElementById('pessoas').value, wa: document.getElementById('whatsapp').href }));
+  check('a página de reservas chega preenchida com as datas e as pessoas', got.e === iso(20) && got.s === iso(23) && got.n === '3' && got.wa.includes(encodeURIComponent(iso(20))), JSON.stringify(got));
+  await c.close();
+}
+
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 // O que se espera de cada página, por idioma.
@@ -474,6 +498,7 @@ for (const lang of LANGS) {
   pageChecks[home] = wrap(home, async (ctx) => {
     ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === E.home);
     await heroChecks(ctx);
+    await heroBarChecks(ctx, home, book);
     await editorialChecks(ctx, home);
     await commonChecks(ctx, home);
   });

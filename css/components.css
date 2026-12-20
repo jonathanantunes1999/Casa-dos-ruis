@@ -144,7 +144,7 @@
 .menu-open .sticky-cta { display: none; }
 
 /* ===== Esboço editorial (Início) ===== */
-.ed .hero::after { background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 42%, color-mix(in srgb, var(--bg) 40%, transparent) 72%, color-mix(in srgb, var(--bg) 62%, transparent) 100%); }
+.ed .hero::after { background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 46%, color-mix(in srgb, var(--bg) 62%, transparent) 76%, color-mix(in srgb, var(--bg) 62%, transparent) 100%); }
 .ed .hero h1 { font-size: clamp(2.25rem, 5.2vw, 4.5rem); max-width: 22ch; line-height: 0.98; letter-spacing: -0.01em; }
 .ed .hero-actions { margin-top: var(--space-8); }
 .ed-num { display: block; font-family: var(--font-display); font-size: clamp(5rem, 13vw, 9rem); line-height: 0.8; color: transparent; -webkit-text-stroke: 1px var(--gold); opacity: 0.8; margin-bottom: var(--space-8); }
@@ -220,3 +220,16 @@
 .nav .lang-menu a:hover { color: var(--gold); }
 .nav .lang-menu a[aria-current="true"] { font-weight: 600; color: var(--gold); }
 @media (max-width: 62rem) { .lang-menu ul { position: static; min-width: 0; margin-top: var(--space-2); } .lang-menu { width: 100%; } }
+
+/* Barra de datas no hero (substitui os dois botões) */
+.hero-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: var(--space-8); max-width: 44rem; background: var(--stone); border: 1px solid var(--stone); border-radius: var(--radius); overflow: hidden; }
+.hero-book-field { background: color-mix(in srgb, var(--bg) 82%, transparent); padding: var(--space-3) var(--space-4); }
+.hero-book-field label { display: block; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: var(--space-1); }
+.hero-book-field input { width: 100%; background: transparent; border: 0; padding: 0; color: var(--text); font: inherit; font-size: 1rem; min-height: 1.75rem; color-scheme: dark; }
+.hero-book-field input:focus-visible { outline-offset: 6px; }
+.hero-book .btn { grid-column: 1 / -1; border-radius: 0; min-height: 3.25rem; }
+@media (min-width: 48rem) {
+  .hero-book { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.7fr) auto; }
+  .hero-book .btn { grid-column: auto; }
+}
+@media (max-width: 47.99rem) { .hero-book-field--n { grid-column: 1 / -1; } }
