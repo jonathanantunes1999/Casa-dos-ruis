@@ -323,6 +323,14 @@ async function editorialChecks(ctx, url) {
   await page.locator('.ed-line').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(3200);
   const after = await page.locator('.ed-line .vine path.draw').first().evaluate((p) => parseFloat(getComputedStyle(p).strokeDashoffset));
   check('linha da colina desenha-se ao entrar no ecrã', before === false && after === 0, `(antes visível=${before}, depois offset=${after})`);
+  // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
+  const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
+    roof: v.querySelectorAll('[data-part="roof"]').length, hill: v.querySelectorAll('[data-part="hill"]').length, grapes: v.querySelectorAll('[data-part="grape"]').length,
+    box: (() => { const b = [...v.querySelectorAll('.logo-fill')].map((e) => e.getBBox()); const x0 = Math.min(...b.map((r) => r.x)), y0 = Math.min(...b.map((r) => r.y)); return [x0, y0, Math.max(...b.map((r) => r.x + r.width)) - x0, Math.max(...b.map((r) => r.y + r.height)) - y0].map(Math.round); })(),
+  })));
+  check('cada linha tem telhado, colina e pelo menos 5 uvas', parts.length >= 2 && parts.every((p) => p.roof === 1 && p.hill === 1 && p.grapes >= 5), JSON.stringify(parts));
+  // caixa do logo original (coordenadas do ficheiro de origem): x 394..1834, y 26..480
+  check('geometria igual à do logo (caixa 394,26 → 1834,480)', parts.every((p) => Math.abs(p.box[0] - 394) <= 3 && Math.abs(p.box[1] - 26) <= 3 && Math.abs(p.box[2] - 1440) <= 4 && Math.abs(p.box[3] - 454) <= 4), JSON.stringify(parts.map((p) => p.box)));
   check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"]').count()) === 5);
 }
 

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import zlib from 'node:zlib';
 const run = promisify(execFile);
 import { pageChecks } from './page-checks.mjs';
 
@@ -37,7 +38,12 @@ function serve() {
       if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
       if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
       if (!fs.existsSync(f)) { res.writeHead(404).end('nao encontrado'); return; }
-      res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
+      const type = TYPES[path.extname(f)] || 'application/octet-stream';
+      let body = fs.readFileSync(f);
+      const headers = { 'content-type': type };
+      // O GitHub Pages comprime texto: o servidor de teste também, para o Lighthouse medir o que se vê em produção.
+      if (/text|xml|javascript|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] || '')) { body = zlib.gzipSync(body); headers['content-encoding'] = 'gzip'; }
+      res.writeHead(200, headers).end(body);
     }).listen(PORT, () => resolve(server));
   });
 }
@@ -111,6 +117,10 @@ try {
       return { corner: d[3], opaque: opaque / (b.width * b.height) };
     })), icons);
     check('favicon com fundo transparente e logo visível', px.length > 0 && px.every((p) => p.corner === 0 && p.opaque > 0.01), JSON.stringify(px));
+    if (url !== '/404.html') {
+      const pre = await page.evaluate(() => [...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => ({ href: l.getAttribute('href'), cors: l.crossOrigin })));
+      check('fonte dos títulos em preload (evita atraso do LCP)', pre.some((l) => /cormorant-latin-500/.test(l.href) && l.cors !== null), JSON.stringify(pre));
+    }
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

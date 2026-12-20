@@ -208,17 +208,21 @@ a { color: var(--gold); }
 .ed-grid { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 62rem) { .ed-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-24); align-items: center; } }
 
-/* A linha da colina (SVG do logo) */
+/* A linha da colina: o contorno verdadeiro do logo, revelado por uma máscara que se desenha */
 .ed-line { padding-block: var(--space-12) 0; overflow: hidden; }
 .vine { display: block; width: 100%; height: auto; max-width: 72rem; margin-inline: auto; }
-.vine .draw { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.vine .grapes circle { fill: var(--gold); }
-@media (max-width: 47.99rem) { .vine .draw { stroke-width: 8; } }
+.vine .logo-fill { fill: var(--gold); }
+.vine .draw { fill: none; stroke: var(--on-wine); stroke-width: 120; stroke-linecap: butt; }
 .js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
 .js-reveal .vine.is-visible .draw { stroke-dashoffset: 0; }
-.js-reveal .vine .grapes { opacity: 0; transition: opacity 800ms var(--ease) 2s; }
-.js-reveal .vine.is-visible .grapes { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .js-reveal .vine .draw { stroke-dashoffset: 0; } .js-reveal .vine .grapes { opacity: 1; } }
+.js-reveal .vine .roof { opacity: 0; transform: translateY(14px); transition: opacity 900ms var(--ease) 0.9s, transform 900ms var(--ease) 0.9s; }
+.js-reveal .vine.is-visible .roof { opacity: 1; transform: none; }
+.js-reveal .vine .grape { opacity: 0; transition: opacity 600ms var(--ease) calc(1.9s + var(--i) * 140ms); }
+.js-reveal .vine.is-visible .grape { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .vine .draw { stroke-dashoffset: 0; }
+  .js-reveal .vine .roof, .js-reveal .vine .grape { opacity: 1; transform: none; }
+}
 
 /* A casa: imagens sobrepostas */
 .ed-stack { position: relative; padding-bottom: 14%; }
