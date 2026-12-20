@@ -459,6 +459,21 @@ const EXPECT = {
 };
 
 export const pageChecks = {
+  '/esboco/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 do esboço', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
+    const m = await page.locator('.hero-roof-media img').evaluate((i) => ({ clip: getComputedStyle(i).clipPath, filter: getComputedStyle(i).filter, op: getComputedStyle(i).opacity, prio: i.getAttribute('fetchpriority'), alt: (i.getAttribute('alt') || '').length, w: i.getAttribute('width'), h: i.getAttribute('height') }));
+    check('foto recortada pelo telhado do logo', /url\(.*roof-clip/.test(m.clip), m.clip);
+    check('foto viva: sem filtro nem escurecimento', m.filter === 'none' && m.op === '1', JSON.stringify(m));
+    check('foto do hero é a prioritária e tem alt e dimensões', m.prio === 'high' && m.alt > 10 && !!m.w && !!m.h);
+    const over = await page.locator('.hero-roof-media').evaluate((e) => { const a = getComputedStyle(e, '::after'); const b = getComputedStyle(e, '::before'); return [a.content, b.content]; });
+    check('sem camada escura por cima da foto', over.every((c) => c === 'none' || c === 'normal'), JSON.stringify(over));
+    const r = await page.locator('.hero-roof-media').boundingBox();
+    check('janela do telhado com proporção do logo (4:5)', !!r && Math.abs(r.width / r.height - 543 / 674) < 0.03, JSON.stringify(r));
+    const txt = await page.locator('.hero-roof .hero-actions a.btn--wine').first().boundingBox();
+    check('botão de reserva visível acima da dobra', !!txt && txt.y < 900);
+    await commonChecks(ctx, '/esboco/');
+  },
   '/404.html': async ({ page, check }) => {
     check('404 sem ficheiros externos (funciona em qualquer subpasta)', (await page.locator('link[rel="stylesheet"], img, script[src]').count()) === 0);
     check('404 tem estilo inline', (await page.locator('style').count()) >= 1);
