@@ -474,6 +474,54 @@ async function heroBarChecks({ page, check, browser, base }, url, bookUrl) {
   await c.close();
 }
 
+// Cabeçalho: transparente no topo, fixo e em vidro fosco ao descer; o menu continua legível sobre qualquer parte da página.
+async function glassHeaderChecks({ page, check, browser, base }, url) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(600);
+  const top = await page.locator('.site-header').evaluate((e) => { const c = getComputedStyle(e); return { pos: c.position, bg: c.backgroundColor, scrolled: e.classList.contains('is-scrolled'), blur: c.backdropFilter || c.webkitBackdropFilter || 'none' }; });
+  const alpha = (bg) => { const m = /\/\s*([\d.]+)\)/.exec(bg); return bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' ? 0 : m ? parseFloat(m[1]) : 1; };
+  check('cabeçalho fixo e transparente no topo', top.pos === 'fixed' && !top.scrolled && alpha(top.bg) === 0, JSON.stringify(top));
+  await page.evaluate(() => scrollTo({ top: 500, behavior: 'instant' })); await page.waitForTimeout(500);
+  const sc = await page.locator('.site-header').evaluate((e) => { const c = getComputedStyle(e); return { pos: c.position, bg: c.backgroundColor, scrolled: e.classList.contains('is-scrolled'), blur: c.backdropFilter || c.webkitBackdropFilter || 'none', border: c.borderBottomColor }; });
+  check('ao descer o cabeçalho continua fixo e passa a vidro (desfocado e translúcido)', sc.pos === 'fixed' && sc.scrolled && /blur\(/.test(sc.blur) && alpha(sc.bg) > 0.3 && alpha(sc.bg) < 0.95, JSON.stringify(sc));
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+  check('o cabeçalho fixo não tapa o que recebe foco (scroll-padding-top)', pad >= 70, `(${pad}px)`);
+  // legibilidade do menu sobre vários pontos da página (pixels reais por trás do texto, já com o vidro)
+  const hh = await page.locator('.site-header').boundingBox();
+  const ys = [300, 900, 1500, 2100, 2700, 3300];
+  const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const worst = [];
+  for (const y of ys) {
+    if (y > total) continue;
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(450);
+    const box = await page.locator('.site-header .nav a:not(.btn)').first().boundingBox();
+    if (!box) continue;
+    if (box.y < 0 || box.y + box.height > 900) { worst.push([y, 0]); continue; }   // o menu nem está à vista
+    await page.locator('.site-header .nav, .site-header .brand, .site-header .nav-toggle').evaluateAll((els) => els.forEach((e) => { e.style.visibility = 'hidden'; }));
+    await page.waitForTimeout(80);
+    const png = (await page.screenshot({ clip: box })).toString('base64');
+    await page.locator('.site-header .nav, .site-header .brand, .site-header .nav-toggle').evaluateAll((els) => els.forEach((e) => { e.style.visibility = ''; }));
+    const ratio = await page.evaluate(async (b64) => {
+      const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+      const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d'); c.drawImage(bmp, 0, 0);
+      const d = c.getImageData(0, 0, bmp.width, bmp.height).data;
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      const ls = []; for (let i = 0; i < d.length; i += 4) ls.push(0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]));
+      ls.sort((a, b) => a - b); const bg = ls[Math.floor(ls.length * 0.95)];
+      const tx = 0.2126 * lin(0xF3) + 0.7152 * lin(0xEE) + 0.0722 * lin(0xE6);
+      return (tx + 0.05) / (bg + 0.05);
+    }, png);
+    worst.push([y, +ratio.toFixed(2)]);
+  }
+  check('menu legível sobre todas as zonas da página (contraste ≥ 4.5)', worst.length >= 3 && worst.every(([, r]) => r >= 4.5), JSON.stringify(worst));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  // sem JavaScript o cabeçalho não fica fixo por cima do conteúdo
+  const nj = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  const pj = await nj.newPage(); await pj.goto(base + url);
+  check('sem JS o cabeçalho não fica fixo (não tapa o texto)', (await pj.locator('.site-header').evaluate((e) => getComputedStyle(e).position)) !== 'fixed');
+  await nj.close();
+}
+
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 // O que se espera de cada página, por idioma.
@@ -500,6 +548,7 @@ for (const lang of LANGS) {
     await heroChecks(ctx);
     await heroBarChecks(ctx, home, book);
     await editorialChecks(ctx, home);
+    await glassHeaderChecks(ctx, home);
     await commonChecks(ctx, home);
   });
   pageChecks[house] = wrap(house, (c) => textPage(c, house, E.house, E.houseMust));

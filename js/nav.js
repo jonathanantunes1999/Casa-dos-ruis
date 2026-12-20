@@ -23,3 +23,11 @@ if (langMenu) {
   });
   document.addEventListener('click', (e) => { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
 }
+
+// Cabeçalho: transparente no topo; ao descer passa a vidro fosco (classe is-scrolled).
+const siteHeader = document.querySelector('.site-header');
+if (siteHeader) {
+  const update = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+}
