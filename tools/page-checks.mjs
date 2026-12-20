@@ -313,25 +313,22 @@ async function heroChecks({ page, check }) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+// Início editorial (PT e EN): faixa de quartos, linha da colina, números decorativos.
+async function editorialChecks(ctx, url) {
+  const { page, check } = ctx;
+  const strip = await page.locator('.ed-strip').evaluate((e) => ({ tab: e.tabIndex, role: e.getAttribute('role'), label: e.getAttribute('aria-label') || '', items: e.querySelectorAll('.ed-room').length, alts: [...e.querySelectorAll('img')].every((i) => (i.getAttribute('alt') || '').length > 5) }));
+  check('faixa de quartos acessível por teclado', strip.tab === 0 && strip.role === 'region' && strip.label.length > 5 && strip.items === 5 && strip.alts, JSON.stringify(strip));
+  check('números decorativos escondidos dos leitores de ecrã', await page.locator('.ed-num').evaluateAll((els) => els.length >= 3 && els.every((e) => e.getAttribute('aria-hidden') === 'true')));
+  const before = await page.locator('.ed-line .vine').first().evaluate((e) => e.classList.contains('is-visible'));
+  await page.locator('.ed-line').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(3200);
+  const after = await page.locator('.ed-line .vine path.draw').first().evaluate((p) => parseFloat(getComputedStyle(p).strokeDashoffset));
+  check('linha da colina desenha-se ao entrar no ecrã', before === false && after === 0, `(antes visível=${before}, depois offset=${after})`);
+  check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"]').count()) === 5);
+}
+
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 export const pageChecks = {
-  '/esboco/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 do esboço', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
-    await heroChecks(ctx);
-    const strip = await page.locator('.ed-strip').evaluate((e) => ({ tab: e.tabIndex, role: e.getAttribute('role'), label: e.getAttribute('aria-label') || '', items: e.querySelectorAll('.ed-room').length, alts: [...e.querySelectorAll('img')].every((i) => (i.getAttribute('alt') || '').length > 5) }));
-    check('faixa de quartos acessível por teclado', strip.tab === 0 && strip.role === 'region' && strip.label.length > 5 && strip.items === 5 && strip.alts, JSON.stringify(strip));
-    const nums = await page.locator('.ed-num').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true'));
-    check('números decorativos escondidos dos leitores de ecrã', nums);
-    // a linha desenha-se quando entra no ecrã
-    const before = await page.locator('.ed-line .vine').first().evaluate((e) => e.classList.contains('is-visible'));
-    await page.locator('.ed-line').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(3200);
-    const after = await page.locator('.ed-line .vine path.draw').first().evaluate((p) => parseFloat(getComputedStyle(p).strokeDashoffset));
-    check('linha da colina desenha-se ao entrar no ecrã', before === false && after === 0, `(antes visível=${before}, depois offset=${after})`);
-    check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"]').count()) === 5);
-    await commonChecks(ctx, '/esboco/');
-  },
   '/404.html': async ({ page, check }) => {
     check('404 sem ficheiros externos (funciona em qualquer subpasta)', (await page.locator('link[rel="stylesheet"], img, script[src]').count()) === 0);
     check('404 tem estilo inline', (await page.locator('style').count()) >= 1);
@@ -340,6 +337,7 @@ export const pageChecks = {
   '/': wrap('/', async (ctx) => {
     ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
     await heroChecks(ctx);
+    await editorialChecks(ctx, '/');
     await commonChecks(ctx, '/');
   }),
   '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'])),
@@ -352,6 +350,7 @@ export const pageChecks = {
   '/en/': wrap('/en/', async (ctx) => {
     ctx.check('h1 do Início EN', (await ctx.page.locator('h1').innerText()).trim() === 'Sleep in the heart of the Douro wine region');
     await heroChecks(ctx);
+    await editorialChecks(ctx, '/en/');
     await commonChecks(ctx, '/en/');
   }),
   '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'])),
