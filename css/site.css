@@ -267,7 +267,8 @@ a { color: var(--gold); }
 
 /* Menu de idiomas com bandeiras */
 .lang-menu { position: relative; }
-.lang-menu summary { list-style: none; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--muted); border-radius: var(--radius); cursor: pointer; color: var(--text); font-size: 0.875rem; letter-spacing: 0.06em; }
+.lang-menu summary { list-style: none; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-1) var(--space-2); border: 0; background: transparent; cursor: pointer; color: var(--text); font-size: 0.875rem; letter-spacing: 0.06em; }
+.lang-menu summary:hover { color: var(--gold); }
 .lang-menu summary::-webkit-details-marker { display: none; }
 .lang-menu summary::after { content: ""; width: 0.45rem; height: 0.45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); margin-left: var(--space-1); }
 .lang-menu[open] summary::after { transform: rotate(225deg); }

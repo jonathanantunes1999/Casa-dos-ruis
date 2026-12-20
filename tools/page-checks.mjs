@@ -122,6 +122,8 @@ async function pairChecks({ page, check, browser, base }, url) {
   const wantLinks = LANGS.map((l) => ({ href: SLUGS[l][idx], hl: HREFLANG[l], lang: HREFLANG[l], text: LANG_NAMES[l] }));
   check('menu de idiomas leva à página gémea em cada idioma', links.length === 5 && wantLinks.every((w) => links.some((x) => x.href === w.href && x.hl === w.hl && x.lang === w.lang && x.text === w.text)), JSON.stringify(links.map((x) => x.href)));
   check('menu de idiomas marca o idioma atual e tem bandeira em todos', links.filter((x) => x.cur === 'true').length === 1 && links.find((x) => x.cur === 'true').href === url && links.every((x) => x.flag));
+  const sumBorder = await page.locator('.lang-menu summary').evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth].join(' '); });
+  check('botão do menu de idiomas sem retângulo à volta', sumBorder === '0px 0px 0px 0px', `(${sumBorder})`);
   // teclado: Enter abre, Esc fecha
   const sum = page.locator('.lang-menu summary');
   await page.setViewportSize({ width: 1440, height: 900 });
