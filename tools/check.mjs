@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import zlib from 'node:zlib';
 const run = promisify(execFile);
+const argv = (n) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : null; };
 import { pageChecks } from './page-checks.mjs';
 
 const require = createRequire(import.meta.url);
@@ -169,7 +170,7 @@ if (process.argv.includes('--lighthouse') && !failures.length) {
   for (const u of ['/', '/quartos/', '/reservas/', ...(fs.existsSync(path.join(ROOT, 'esboco/index.html')) ? ['/esboco/'] : [])]) {
     const out = path.join(ROOT, '.lighthouse', u.replace(/\W/g, '_') + '.json');
     let r;
-    try { r = await run('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',
+    try { r = await run('npx', ['--yes', 'lighthouse@12', (argv('--lighthouse-base') || BASE) + u, '--output=json', `--output-path=${out}`, '--quiet',
       '--only-categories=performance,accessibility,best-practices,seo', `--chrome-path=${chromium.executablePath()}`,
       '--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage', '--max-wait-for-load=45000'], { timeout: 240000 }); } catch (e) { failures.push(`${u}  lighthouse falhou: ${String(e.stderr || e.message).slice(-300)}`); continue; }
     if (!fs.existsSync(out)) { failures.push(`${u}  lighthouse sem resultado`); continue; }
