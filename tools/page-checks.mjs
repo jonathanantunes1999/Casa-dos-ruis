@@ -373,7 +373,7 @@ async function editorialChecks(ctx, url) {
     const hit = await tp.evaluate(async () => {
       const v = document.querySelector('.ed-line .vine'); let seen = null;
       new MutationObserver(() => { if (!seen && v.classList.contains('is-visible')) { const b = v.getBoundingClientRect(); seen = (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height; } }).observe(v, { attributes: true });
-      for (let y = 0; y < 2500 && seen === null; y += 40) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); }
+      for (let y = 0; y < 2500 && seen === null; y += 40) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 50)); }
       return seen;
     });
     await tctx.close();
