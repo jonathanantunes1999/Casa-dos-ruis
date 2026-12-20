@@ -14,3 +14,12 @@ if (toggle && nav) {
 }
 
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
+// Menu de idiomas (<details>): Esc fecha e devolve o foco; clicar fora fecha.
+const langMenu = document.querySelector('.lang-menu');
+if (langMenu) {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && langMenu.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); }
+  });
+  document.addEventListener('click', (e) => { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
+}

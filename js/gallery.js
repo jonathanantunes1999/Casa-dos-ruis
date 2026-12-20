@@ -2,12 +2,18 @@ const items = [...document.querySelectorAll('.gallery-item')];
 if (items.length && typeof HTMLDialogElement === 'function') {
   const dialog = document.createElement('dialog');
   dialog.className = 'lightbox';
-  dialog.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Photo viewer' : 'Visualizador de fotografias');
-  const en = document.documentElement.lang === 'en';
-  dialog.innerHTML = `<button class="lightbox-btn lightbox-close" type="button" aria-label="${en ? 'Close' : 'Fechar'}">×</button>
-    <button class="lightbox-btn lightbox-prev" type="button" aria-label="${en ? 'Previous photo' : 'Foto anterior'}">‹</button>
+  const T = {
+    pt: ['Visualizador de fotografias', 'Fechar', 'Foto anterior', 'Foto seguinte'],
+    en: ['Photo viewer', 'Close', 'Previous photo', 'Next photo'],
+    de: ['Fotobetrachter', 'Schließen', 'Vorheriges Foto', 'Nächstes Foto'],
+    es: ['Visor de fotografías', 'Cerrar', 'Foto anterior', 'Foto siguiente'],
+    fr: ['Visionneuse de photos', 'Fermer', 'Photo précédente', 'Photo suivante'],
+  }[(document.documentElement.lang || 'pt').slice(0, 2)] || ['Visualizador de fotografias', 'Fechar', 'Foto anterior', 'Foto seguinte'];
+  dialog.setAttribute('aria-label', T[0]);
+  dialog.innerHTML = `<button class="lightbox-btn lightbox-close" type="button" aria-label="${T[1]}">×</button>
+    <button class="lightbox-btn lightbox-prev" type="button" aria-label="${T[2]}">‹</button>
     <img alt="" width="1400" height="1050">
-    <button class="lightbox-btn lightbox-next" type="button" aria-label="${en ? 'Next photo' : 'Foto seguinte'}">›</button>
+    <button class="lightbox-btn lightbox-next" type="button" aria-label="${T[3]}">›</button>
     <p class="lightbox-caption"></p>`;
   document.body.append(dialog);
   const img = dialog.querySelector('img');

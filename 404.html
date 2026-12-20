@@ -35,6 +35,7 @@
   --radius: 2px;
   --container: 72rem;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-draw: cubic-bezier(0.5, 0, 0.25, 1);
 }
 
 
@@ -87,7 +88,6 @@ a { color: var(--gold); }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
 .nav a:not(.btn) { color: var(--text); text-decoration: none; font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase; padding-block: var(--space-2); }
 .nav a:not(.btn):hover, .nav a[aria-current="page"] { color: var(--gold); }
-.nav .lang { border: 1px solid var(--muted); padding: var(--space-1) var(--space-3); border-radius: var(--radius); }
 .nav-toggle { display: none; min-width: 2.75rem; min-height: 2.75rem; background: transparent; border: 1px solid var(--text); border-radius: var(--radius); cursor: pointer; color: var(--text); }
 .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after { display: block; width: 1.25rem; height: 2px; background: var(--text); content: ""; position: relative; margin-inline: auto; }
 .nav-toggle-bars::before { top: -6px; position: absolute; }
@@ -191,6 +191,9 @@ a { color: var(--gold); }
 .contact-grid p, .contact-grid li { color: var(--muted); }
 .contact-grid ul { list-style: none; margin: 0; padding: 0; }
 .field-error:lang(en):not(:empty)::before { content: "Error: "; }
+.field-error:lang(de):not(:empty)::before { content: "Fehler: "; }
+.field-error:lang(es):not(:empty)::before { content: "Error: "; }
+.field-error:lang(fr):not(:empty)::before { content: "Erreur : "; }
 
 /* Texto ampliado a 200% em ecrãs estreitos: nada pode alargar a página */
 .split, .footer-grid, .contact-grid, .booking, .form, .form-row, .facts { grid-template-columns: minmax(0, 1fr); }
@@ -218,17 +221,31 @@ a { color: var(--gold); }
 .ed-grid { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 62rem) { .ed-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-24); align-items: center; } }
 
-/* A linha da colina (SVG do logo) */
+/* A linha da colina: o contorno verdadeiro do logo, revelado por uma máscara que se desenha.
+   Ritmo: linha 0–2.2 s (sem abrandar no fim) · telhado 0.7 s · uvas 1.7–2.6 s, uma a uma · folha desabrocha 2.2–3.1 s */
 .ed-line { padding-block: var(--space-12) 0; overflow: hidden; }
 .vine { display: block; width: 100%; height: auto; max-width: 72rem; margin-inline: auto; }
-.vine .draw { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.vine .grapes circle { fill: var(--gold); }
-@media (max-width: 47.99rem) { .vine .draw { stroke-width: 8; } }
-.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
-.js-reveal .vine.is-visible .draw { stroke-dashoffset: 0; }
-.js-reveal .vine .grapes { opacity: 0; transition: opacity 800ms var(--ease) 2s; }
-.js-reveal .vine.is-visible .grapes { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .js-reveal .vine .draw { stroke-dashoffset: 0; } .js-reveal .vine .grapes { opacity: 1; } }
+.vine .logo-fill { fill: var(--gold); }
+.vine .draw { fill: none; stroke: var(--on-wine); stroke-width: 120; stroke-linecap: butt; }
+.vine .mask-end { fill: var(--on-wine); transform-box: fill-box; transform-origin: center; }
+/* Keyframes (e não transições): arrancam sempre, mesmo se a linha já estiver à vista no carregamento */
+.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.js-reveal .vine.is-visible .draw { animation: vine-draw 2.2s var(--ease-draw) both; }
+.js-reveal .vine .mask-end { transform: scale(0); }
+.js-reveal .vine.is-visible .mask-end { animation: vine-bloom 900ms var(--ease) 2.2s both; }
+.js-reveal .vine .roof { opacity: 0; }
+.js-reveal .vine.is-visible .roof { animation: vine-roof 1000ms var(--ease) 0.7s both; }
+.js-reveal .vine .grape { opacity: 0; }
+.js-reveal .vine.is-visible .grape { animation: vine-grape 450ms var(--ease) calc(1.7s + var(--i) * 90ms) both; }
+@keyframes vine-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vine-bloom { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes vine-roof { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes vine-grape { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .vine .draw { stroke-dashoffset: 0; }
+  .js-reveal .vine .roof, .js-reveal .vine .grape { opacity: 1; }
+  .js-reveal .vine .mask-end { transform: none; }
+}
 
 /* A casa: imagens sobrepostas */
 .ed-stack { position: relative; padding-bottom: 14%; }
@@ -257,6 +274,19 @@ a { color: var(--gold); }
 /* Fecho */
 .ed-final { text-align: center; padding-block: var(--space-24) var(--space-16); }
 .ed-final .vine { max-width: 40rem; margin-top: var(--space-12); }
+
+/* Menu de idiomas com bandeiras */
+.lang-menu { position: relative; }
+.lang-menu summary { list-style: none; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--muted); border-radius: var(--radius); cursor: pointer; color: var(--text); font-size: 0.875rem; letter-spacing: 0.06em; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary::after { content: ""; width: 0.45rem; height: 0.45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); margin-left: var(--space-1); }
+.lang-menu[open] summary::after { transform: rotate(225deg); }
+.lang-menu img { width: 24px; height: 16px; object-fit: cover; border-radius: 2px; flex: none; }
+.lang-menu ul { list-style: none; margin: 0; padding: var(--space-2); position: absolute; right: 0; top: calc(100% + var(--space-2)); min-width: 14rem; background: var(--surface); border: 1px solid var(--stone); border-radius: var(--radius); z-index: 40; }
+.nav .lang-menu a { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3); min-height: 2.75rem; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--text); }
+.nav .lang-menu a:hover { color: var(--gold); }
+.nav .lang-menu a[aria-current="true"] { font-weight: 600; color: var(--gold); }
+@media (max-width: 62rem) { .lang-menu ul { position: static; min-width: 0; margin-top: var(--space-2); } .lang-menu { width: 100%; } }
 </style>
 </head>
 <body>

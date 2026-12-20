@@ -11,11 +11,11 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   const hero = await page.evaluate(() => !!document.querySelector('.hero img'));
   if (hero) {
     check('só a imagem do hero tem fetchpriority=high', prio.length === 1, `(${prio.length})`);
-    const notLazy = imgs.filter((i) => !i.lazy && i.prio !== 'high' && !i.src.includes('logo'));
+    const notLazy = imgs.filter((i) => !i.lazy && i.prio !== 'high' && !i.src.includes('logo') && !i.src.includes('/flags/'));
     check('imagens abaixo da dobra com loading=lazy', notLazy.length === 0, notLazy.map((i) => i.src).join(', '));
   }
   check('rodapé com contactos reais', (await page.locator('.site-footer').innerText()).includes('+351 925 968 305'));
-  const r = await page.locator('a.btn--wine[href$="/reservas/"], a.btn--wine[href$="/booking/"]').first().boundingBox();
+  const r = await page.locator('a.btn--wine[href$="/reservas/"], a.btn--wine[href$="/booking/"], a.btn--wine[href$="/buchung/"], a.btn--wine[href$="/reservation/"]').first().boundingBox();
   check('botão Reservar visível acima da dobra', !!r && r.y >= 0 && r.y < 900);
 
   // Sem JavaScript, o conteúdo .reveal tem de estar visível.
@@ -94,30 +94,59 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   await mob.close();
 }
 
-// ---------- Pares PT/EN ----------
-const PAIRS = { '/': '/en/', '/a-casa/': '/en/the-house/', '/quartos/': '/en/rooms/', '/vinho-e-douro/': '/en/wine-and-douro/', '/galeria/': '/en/gallery/', '/reservas/': '/en/booking/', '/contactos/': '/en/contact/' };
-const TWIN = { ...PAIRS, ...Object.fromEntries(Object.entries(PAIRS).map(([k, v]) => [v, k])) };
+// ---------- Idiomas (PT, EN, DE, ES, FR) ----------
+const LANGS = ['pt', 'en', 'de', 'es', 'fr'];
+const HREFLANG = { pt: 'pt-PT', en: 'en', de: 'de', es: 'es', fr: 'fr' };
+const SLUGS = {
+  pt: ['/', '/a-casa/', '/quartos/', '/vinho-e-douro/', '/galeria/', '/reservas/', '/contactos/'],
+  en: ['/en/', '/en/the-house/', '/en/rooms/', '/en/wine-and-douro/', '/en/gallery/', '/en/booking/', '/en/contact/'],
+  de: ['/de/', '/de/das-haus/', '/de/zimmer/', '/de/wein-und-douro/', '/de/galerie/', '/de/buchung/', '/de/kontakt/'],
+  es: ['/es/', '/es/la-casa/', '/es/habitaciones/', '/es/vino-y-douro/', '/es/galeria/', '/es/reservas/', '/es/contacto/'],
+  fr: ['/fr/', '/fr/la-maison/', '/fr/chambres/', '/fr/vin-et-douro/', '/fr/galerie/', '/fr/reservation/', '/fr/contact/'],
+};
+const LOCATE = {};  // url -> { lang, idx }
+for (const l of LANGS) SLUGS[l].forEach((u, idx) => { LOCATE[u] = { lang: l, idx }; });
+const LANG_NAMES = { pt: 'Português', en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français' };
+const PT_WORDS = /\b(Reservar|Quartos|Galeria|Contactos|Pedir|Saltar|Siga-nos|Todos os direitos|Casa de banho)\b/;
+const PT_WORDS_ES = /\b(Quartos|Galeria|Contactos|Pedir|Siga-nos|Todos os direitos|Casa de banho)\b/;  // em espanhol 'Reservar' e 'Saltar' existem
+const EN_WORDS = /\b(Request a booking|See the rooms|Where to sleep|Stay with us|Skip to content|Follow us|All rights reserved)\b/;
 
-// Cada página tem hreflang para a gémea, seletor de idioma para a gémea, e o inglês não tem palavras portuguesas.
-async function pairChecks({ page, check }, url) {
-  const twin = TWIN[url];
-  const en = url.startsWith('/en/');
-  const pt = en ? twin : url, enUrl = en ? url : twin;
-  const alt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.getAttribute('href')])));
+// Cada página tem hreflang para as 5 versões, um menu de idiomas com as 5 páginas gémeas, e nenhuma palavra de outro idioma.
+async function pairChecks({ page, check, browser, base }, url) {
+  const { lang, idx } = LOCATE[url];
   const site = 'https://www.casadosruis.com';
-  check('hreflang pt-PT, en e x-default', alt['pt-PT'] === site + pt && alt.en === site + enUrl && alt['x-default'] === site + pt, JSON.stringify(alt));
-  const lang = new URL(await page.locator('a.lang').getAttribute('href'), page.url()).pathname;
-  check('seletor de idioma leva à página gémea', lang === twin, `(${lang} em vez de ${twin})`);
-  if (en) {
+  const alt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.getAttribute('href')])));
+  const want = Object.fromEntries([...LANGS.map((l) => [HREFLANG[l], site + SLUGS[l][idx]]), ['x-default', site + SLUGS.pt[idx]]]);
+  check('hreflang das 5 versões e x-default', JSON.stringify(alt, Object.keys(want).sort()) === JSON.stringify(want, Object.keys(want).sort()), JSON.stringify(alt));
+  const links = await page.locator('.lang-menu a').evaluateAll((els) => els.map((e) => ({ href: new URL(e.getAttribute('href'), location.href).pathname, hl: e.getAttribute('hreflang'), lang: e.getAttribute('lang'), cur: e.getAttribute('aria-current'), text: e.textContent.trim(), flag: !!e.querySelector('img[alt=""][width][height]') })));
+  const wantLinks = LANGS.map((l) => ({ href: SLUGS[l][idx], hl: HREFLANG[l], lang: HREFLANG[l], text: LANG_NAMES[l] }));
+  check('menu de idiomas leva à página gémea em cada idioma', links.length === 5 && wantLinks.every((w) => links.some((x) => x.href === w.href && x.hl === w.hl && x.lang === w.lang && x.text === w.text)), JSON.stringify(links.map((x) => x.href)));
+  check('menu de idiomas marca o idioma atual e tem bandeira em todos', links.filter((x) => x.cur === 'true').length === 1 && links.find((x) => x.cur === 'true').href === url && links.every((x) => x.flag));
+  // teclado: Enter abre, Esc fecha
+  const sum = page.locator('.lang-menu summary');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sum.focus(); await page.keyboard.press('Enter');
+  const opened = await page.locator('.lang-menu').evaluate((e) => e.open);
+  await page.keyboard.press('Escape');
+  const closed = await page.locator('.lang-menu').evaluate((e) => !e.open);
+  check('menu de idiomas abre com Enter e fecha com Esc', opened && closed, `(abriu=${opened}, fechou=${closed})`);
+  if (lang !== 'pt') {
     const text = await page.locator('body').innerText();
-    const m = text.match(/\b(Reservar|Quartos|Galeria|Contactos|Pedir|Saltar|Siga-nos|Todos os direitos|Casa de banho)\b/);
-    check('inglês sem palavras portuguesas', !m, m ? `(${m[0]})` : '');
+    const m = text.match(lang === 'es' ? PT_WORDS_ES : PT_WORDS);
+    check('sem palavras portuguesas fora do português', !m, m ? `(${m[0]})` : '');
+  }
+  if (!['pt', 'en'].includes(lang)) {
+    const m = (await page.locator('body').innerText()).match(EN_WORDS);
+    check('sem frases em inglês fora do inglês', !m, m ? `(${m[0]})` : '');
   }
 }
 
 // ---------- Formulário de reservas (PT e EN) ----------
 const PT_BOOK = { h1: 'Reservar', sending: 'A enviar', success: 'Pedido enviado', failure: 'Não foi possível', mail: 'Pedido de reserva' };
 const EN_BOOK = { h1: 'Book', sending: 'Sending', success: 'Request sent', failure: 'Could not send', mail: 'Booking request' };
+const DE_BOOK = { h1: 'Buchen', sending: 'Wird gesendet', success: 'Anfrage gesendet', failure: 'konnte nicht gesendet', mail: 'Buchungsanfrage' };
+const ES_BOOK = { h1: 'Reservar', sending: 'Enviando', success: 'Solicitud enviada', failure: 'No se pudo enviar', mail: 'Solicitud de reserva' };
+const FR_BOOK = { h1: 'Réserver', sending: 'Envoi en cours', success: 'Demande envoyée', failure: "Impossible d'envoyer", mail: 'Demande de réservation' };
 
 async function bookingChecks(ctx, url, S) {
   const { page, check, state } = ctx;
@@ -245,7 +274,7 @@ async function roomsChecks(ctx, url, h1, duplo, suite) {
   const rooms = await page.locator('.room').evaluateAll((els) => els.map((e) => ({
     name: e.querySelector('h2')?.innerText || '',
     alt: e.querySelector('img')?.getAttribute('alt') || '',
-    book: !!e.querySelector('a[href$="/reservas/"], a[href$="/booking/"]'),
+    book: !!e.querySelector('a[href$="/reservas/"], a[href$="/booking/"], a[href$="/buchung/"], a[href$="/reservation/"]'),
   })));
   check('exatamente 5 quartos', rooms.length === 5, `(${rooms.length})`);
   check('3 duplos e 2 suites', rooms.filter((r) => duplo.test(r.name)).length === 3 && rooms.filter((r) => suite.test(r.name)).length === 2, JSON.stringify(rooms.map((r) => r.name)));
@@ -279,7 +308,7 @@ async function wineChecks(ctx, url, h1) {
   check('h1', (await page.locator('h1').innerText()).trim() === h1);
   const ph = await page.locator('[data-placeholder="substituir"] img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') || ''));
   check('imagem reservada com alt', ph.length >= 1 && ph.every((a) => a.length > 5), JSON.stringify(ph));
-  check('liga à reserva', (await page.locator('main a[href$="/reservas/"], main a[href$="/booking/"]').count()) >= 1);
+  check('liga à reserva', (await page.locator('main a[href$="/reservas/"], main a[href$="/booking/"], main a[href$="/buchung/"], main a[href$="/reservation/"]').count()) >= 1);
   await commonChecks(ctx, url);
 }
 
@@ -410,10 +439,19 @@ async function editorialChecks(ctx, url) {
   check('cada linha tem telhado, colina e pelo menos 5 uvas', parts.length >= 2 && parts.every((p) => p.roof === 1 && p.hill === 1 && p.grapes >= 5), JSON.stringify(parts));
   // caixa do logo original (coordenadas do ficheiro de origem): x 394..1834, y 26..480
   check('geometria igual à do logo (caixa 394,26 → 1834,480)', parts.every((p) => Math.abs(p.box[0] - 394) <= 3 && Math.abs(p.box[1] - 26) <= 3 && Math.abs(p.box[2] - 1440) <= 4 && Math.abs(p.box[3] - 454) <= 4), JSON.stringify(parts.map((p) => p.box)));
-  check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"]').count()) === 5);
+  check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"], .ed-strip a[href$="/zimmer/"], .ed-strip a[href$="/habitaciones/"], .ed-strip a[href$="/chambres/"]').count()) === 5);
 }
 
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
+
+// O que se espera de cada página, por idioma.
+const EXPECT = {
+  pt: { home: 'Dormir no coração do Douro Vinhateiro', house: 'A Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'], rooms: 'Quartos', duplo: /Duplo/, suite: /Suite/, wine: 'Vinho e Douro', gallery: 'Galeria', book: PT_BOOK, contact: 'Contactos' },
+  en: { home: 'Sleep in the heart of the Douro wine region', house: 'The House', houseMust: ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'], rooms: 'Rooms', duplo: /Double/, suite: /Suite/, wine: 'Wine and Douro', gallery: 'Gallery', book: EN_BOOK, contact: 'Contact' },
+  de: { home: 'Schlafen im Herzen der Weinregion Douro', house: 'Das Haus', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'Firma, die es'], rooms: 'Zimmer', duplo: /Doppel/, suite: /Suite/, wine: 'Wein und Douro', gallery: 'Galerie', book: DE_BOOK, contact: 'Kontakt' },
+  es: { home: 'Dormir en pleno corazón de la región del Douro', house: 'La Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'empresa que la reconstruyó'], rooms: 'Habitaciones', duplo: /Doble/, suite: /Suite/, wine: 'Vino y Douro', gallery: 'Galería', book: ES_BOOK, contact: 'Contacto' },
+  fr: { home: 'Dormir au cœur de la région viticole du Douro', house: 'La Maison', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', "entreprise qui l'a reconstruite"], rooms: 'Chambres', duplo: /Double/, suite: /Suite/, wine: 'Vin et Douro', gallery: 'Galerie', book: FR_BOOK, contact: 'Contact' },
+};
 
 export const pageChecks = {
   '/404.html': async ({ page, check }) => {
@@ -421,29 +459,20 @@ export const pageChecks = {
     check('404 tem estilo inline', (await page.locator('style').count()) >= 1);
     check('404 liga ao início', (await page.locator('a[href="/"]').count()) >= 1);
   },
-  '/': wrap('/', async (ctx) => {
-    ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
-    await heroChecks(ctx);
-    await editorialChecks(ctx, '/');
-    await commonChecks(ctx, '/');
-  }),
-  '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'])),
-  '/quartos/': wrap('/quartos/', (c) => roomsChecks(c, '/quartos/', 'Quartos', /Duplo/, /Suite/)),
-  '/vinho-e-douro/': wrap('/vinho-e-douro/', (c) => wineChecks(c, '/vinho-e-douro/', 'Vinho e Douro')),
-  '/galeria/': wrap('/galeria/', (c) => galleryChecks(c, '/galeria/', 'Galeria')),
-  '/reservas/': wrap('/reservas/', (c) => bookingChecks(c, '/reservas/', PT_BOOK)),
-  '/contactos/': wrap('/contactos/', (c) => contactChecks(c, '/contactos/', 'Contactos')),
-
-  '/en/': wrap('/en/', async (ctx) => {
-    ctx.check('h1 do Início EN', (await ctx.page.locator('h1').innerText()).trim() === 'Sleep in the heart of the Douro wine region');
-    await heroChecks(ctx);
-    await editorialChecks(ctx, '/en/');
-    await commonChecks(ctx, '/en/');
-  }),
-  '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'])),
-  '/en/rooms/': wrap('/en/rooms/', (c) => roomsChecks(c, '/en/rooms/', 'Rooms', /Double/, /Suite/)),
-  '/en/wine-and-douro/': wrap('/en/wine-and-douro/', (c) => wineChecks(c, '/en/wine-and-douro/', 'Wine and Douro')),
-  '/en/gallery/': wrap('/en/gallery/', (c) => galleryChecks(c, '/en/gallery/', 'Gallery')),
-  '/en/booking/': wrap('/en/booking/', (c) => bookingChecks(c, '/en/booking/', EN_BOOK)),
-  '/en/contact/': wrap('/en/contact/', (c) => contactChecks(c, '/en/contact/', 'Contact')),
 };
+for (const lang of LANGS) {
+  const [home, house, rooms, wine, gallery, book, contact] = SLUGS[lang];
+  const E = EXPECT[lang];
+  pageChecks[home] = wrap(home, async (ctx) => {
+    ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === E.home);
+    await heroChecks(ctx);
+    await editorialChecks(ctx, home);
+    await commonChecks(ctx, home);
+  });
+  pageChecks[house] = wrap(house, (c) => textPage(c, house, E.house, E.houseMust));
+  pageChecks[rooms] = wrap(rooms, (c) => roomsChecks(c, rooms, E.rooms, E.duplo, E.suite));
+  pageChecks[wine] = wrap(wine, (c) => wineChecks(c, wine, E.wine));
+  pageChecks[gallery] = wrap(gallery, (c) => galleryChecks(c, gallery, E.gallery));
+  pageChecks[book] = wrap(book, (c) => bookingChecks(c, book, E.book));
+  pageChecks[contact] = wrap(contact, (c) => contactChecks(c, contact, E.contact));
+}

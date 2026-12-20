@@ -39,14 +39,22 @@ export function validate(v, m = readMessages()) {
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
-const isEn = () => document.documentElement.lang === 'en';
-const summary = (v) => (isEn()
-  ? [`Name: ${v.nome}`, `Contact: ${v.contacto}`, `Check-in: ${v.entrada}`, `Check-out: ${v.saida}`, `Guests: ${v.pessoas}`, v.mensagem ? `Message: ${v.mensagem}` : '']
-  : [`Nome: ${v.nome}`, `Contacto: ${v.contacto}`, `Entrada: ${v.entrada}`, `Saída: ${v.saida}`, `Pessoas: ${v.pessoas}`, v.mensagem ? `Mensagem: ${v.mensagem}` : '']
-).filter(Boolean).join('\n');
+const LANG = () => (document.documentElement.lang || 'pt').slice(0, 2);
+const TXT = {
+  pt: { subject: 'Pedido de reserva', labels: ['Nome', 'Contacto', 'Entrada', 'Saída', 'Pessoas', 'Mensagem'], wa: (e, s, p) => `Olá! Gostaria de reservar na Casa dos Rui's. Entrada: ${e}, saída: ${s}, pessoas: ${p}.` },
+  en: { subject: 'Booking request', labels: ['Name', 'Contact', 'Check-in', 'Check-out', 'Guests', 'Message'], wa: (e, s, p) => `Hello! I would like to book at Casa dos Rui's. Check-in: ${e}, check-out: ${s}, guests: ${p}.` },
+  de: { subject: 'Buchungsanfrage', labels: ['Name', 'Kontakt', 'Anreise', 'Abreise', 'Personen', 'Nachricht'], wa: (e, s, p) => `Hallo! Ich möchte im Casa dos Rui's buchen. Anreise: ${e}, Abreise: ${s}, Personen: ${p}.` },
+  es: { subject: 'Solicitud de reserva', labels: ['Nombre', 'Contacto', 'Entrada', 'Salida', 'Personas', 'Mensaje'], wa: (e, s, p) => `¡Hola! Me gustaría reservar en la Casa dos Rui's. Entrada: ${e}, salida: ${s}, personas: ${p}.` },
+  fr: { subject: 'Demande de réservation', labels: ['Nom', 'Contact', 'Arrivée', 'Départ', 'Personnes', 'Message'], wa: (e, s, p) => `Bonjour ! Je voudrais réserver à la Casa dos Rui's. Arrivée : ${e}, départ : ${s}, personnes : ${p}.` },
+};
+const tx = () => TXT[LANG()] || TXT.pt;
+const summary = (v) => {
+  const L = tx().labels;
+  return [`${L[0]}: ${v.nome}`, `${L[1]}: ${v.contacto}`, `${L[2]}: ${v.entrada}`, `${L[3]}: ${v.saida}`, `${L[4]}: ${v.pessoas}`, v.mensagem ? `${L[5]}: ${v.mensagem}` : ''].filter(Boolean).join('\n');
+};
 
 export function buildMailto(v) {
-  const subject = `${isEn() ? 'Booking request' : 'Pedido de reserva'} - ${v.nome}`;
+  const subject = `${tx().subject} - ${v.nome}`;
   return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary(v))}`;
 }
 
@@ -62,10 +70,7 @@ function init(form) {
 
   const updateWhatsapp = () => {
     const v = read();
-    const en = document.documentElement.lang === 'en';
-    const text = en
-      ? `Hello! I would like to book at Casa dos Rui's. Check-in: ${v.entrada || '-'}, check-out: ${v.saida || '-'}, guests: ${v.pessoas || '-'}.`
-      : `Olá! Gostaria de reservar na Casa dos Rui's. Entrada: ${v.entrada || '-'}, saída: ${v.saida || '-'}, pessoas: ${v.pessoas || '-'}.`;
+    const text = tx().wa(v.entrada || '-', v.saida || '-', v.pessoas || '-');
     wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
   };
   form.addEventListener('input', updateWhatsapp);

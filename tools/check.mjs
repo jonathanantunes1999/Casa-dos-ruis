@@ -79,7 +79,7 @@ try {
       imgs: [...document.images].filter((i) => !i.hasAttribute('alt') || !i.getAttribute('width') || !i.getAttribute('height')).map((i) => i.getAttribute('src')),
       text: document.documentElement.innerText + document.documentElement.outerHTML,
     }));
-    const wantLang = url.startsWith('/en/') ? 'en' : 'pt-PT';
+    const wantLang = ({ en: 'en', de: 'de', es: 'es', fr: 'fr' })[url.split('/')[1]] || 'pt-PT';
     check('lang', info.lang === wantLang, `(${info.lang}, esperado ${wantLang})`);
     check('title único', !!info.title && !titles.has(info.title), `(${info.title})`);
     titles.set(info.title, url);
@@ -138,7 +138,7 @@ try {
     const filler = /pensados ao detalhe|designed in detail|quase sempre|almost always|longe do barulho|away from the noise|com sossego|in peace at the end|fogão de sala/i.exec(mainText);
     check('texto sem frases de enchimento', !filler, filler ? `(${filler[0]})` : '');
     check('nome da casa como no logo (Rui\'s)', !/Casa dos Ruis/.test(mainText));
-    const oldest = (mainText.match(/mais antiga do mundo|oldest demarcated|oldest in the world/gi) || []).length;
+    const oldest = (mainText.match(/mais antiga do mundo|oldest demarcated|oldest in the world|älteste|más antigua|plus ancienne/gi) || []).length;
     check('"a região mais antiga do mundo" no máximo uma vez por página', oldest <= 1, `(${oldest})`);
     await page.setViewportSize({ width: 1440, height: 900 });
     if (pageChecks[url]) await pageChecks[url]({ page, check, base: BASE, browser, state });
@@ -155,7 +155,7 @@ try {
     const real = pages.filter((p) => p.url !== '/404.html' && !p.url.startsWith('/esboco/')).map((p) => p.url);
     const missing = real.filter((u) => !sm.includes(`<loc>https://www.casadosruis.com${u}</loc>`));
     failures.push(...(sm ? [] : ['sitemap.xml  não existe']), ...missing.map((u) => `sitemap.xml  falta ${u}`));
-    if (sm) { const n = (sm.match(/hreflang="en"/g) || []).length; if (n < real.length) failures.push(`sitemap.xml  hreflang em falta (${n}/${real.length})`); }
+    if (sm) { const n = (sm.match(/hreflang="fr"/g) || []).length; if (n < real.length) failures.push(`sitemap.xml  hreflang em falta (${n}/${real.length})`); }
     const rb = read('robots.txt');
     if (!rb.includes('Sitemap: https://www.casadosruis.com/sitemap.xml')) failures.push('robots.txt  sem a linha Sitemap');
   }
