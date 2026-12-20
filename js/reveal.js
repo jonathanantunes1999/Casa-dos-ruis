@@ -1,4 +1,4 @@
-const items = document.querySelectorAll('.reveal');
+const items = document.querySelectorAll('.reveal, .vine');
 // A classe só existe quando este ficheiro corre: sem ele (lento ou bloqueado) o conteúdo fica visível.
 document.documentElement.classList.add('js-reveal');
 if (!('IntersectionObserver' in window)) {

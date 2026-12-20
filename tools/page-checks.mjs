@@ -62,6 +62,15 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   check('ano do rodapé acompanha a data', (await p6.locator('.legal').innerText()).includes('2031'));
   await yr.close();
 
+  // A linha da colina (SVG) está sempre completa sem JS e com movimento reduzido.
+  const vineState = (pg) => pg.evaluate(() => [...document.querySelectorAll('.vine path.draw')].filter((p) => parseFloat(getComputedStyle(p).strokeDashoffset) > 0).length);
+  const nj = await browser.newContext({ javaScriptEnabled: false }); const pj = await nj.newPage(); await pj.goto(base + url);
+  check('linha da colina completa sem JS', (await vineState(pj)) === 0);
+  await nj.close();
+  const rm = await browser.newContext({ reducedMotion: 'reduce' }); const pr = await rm.newPage(); await pr.goto(base + url); await pr.waitForTimeout(100);
+  check('linha da colina completa com movimento reduzido', (await vineState(pr)) === 0);
+  await rm.close();
+
   // Menu móvel: abre com Enter, fecha com Esc.
   const mob = await browser.newContext({ viewport: { width: 375, height: 800 } });
   const p3 = await mob.newPage();
@@ -307,6 +316,22 @@ async function heroChecks({ page, check }) {
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 export const pageChecks = {
+  '/esboco/': async (ctx) => {
+    const { page, check } = ctx;
+    check('h1 do esboço', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
+    await heroChecks(ctx);
+    const strip = await page.locator('.ed-strip').evaluate((e) => ({ tab: e.tabIndex, role: e.getAttribute('role'), label: e.getAttribute('aria-label') || '', items: e.querySelectorAll('.ed-room').length, alts: [...e.querySelectorAll('img')].every((i) => (i.getAttribute('alt') || '').length > 5) }));
+    check('faixa de quartos acessível por teclado', strip.tab === 0 && strip.role === 'region' && strip.label.length > 5 && strip.items === 5 && strip.alts, JSON.stringify(strip));
+    const nums = await page.locator('.ed-num').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true'));
+    check('números decorativos escondidos dos leitores de ecrã', nums);
+    // a linha desenha-se quando entra no ecrã
+    const before = await page.locator('.ed-line .vine').first().evaluate((e) => e.classList.contains('is-visible'));
+    await page.locator('.ed-line').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(3200);
+    const after = await page.locator('.ed-line .vine path.draw').first().evaluate((p) => parseFloat(getComputedStyle(p).strokeDashoffset));
+    check('linha da colina desenha-se ao entrar no ecrã', before === false && after === 0, `(antes visível=${before}, depois offset=${after})`);
+    check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"]').count()) === 5);
+    await commonChecks(ctx, '/esboco/');
+  },
   '/404.html': async ({ page, check }) => {
     check('404 sem ficheiros externos (funciona em qualquer subpasta)', (await page.locator('link[rel="stylesheet"], img, script[src]').count()) === 0);
     check('404 tem estilo inline', (await page.locator('style').count()) >= 1);

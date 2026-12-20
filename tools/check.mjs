@@ -141,7 +141,7 @@ try {
     if (site !== cat) failures.push('css/site.css  em falta ou desatualizado (correr: sh tools/build-css.sh)');
     const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '');
     const sm = read('sitemap.xml');
-    const real = pages.filter((p) => p.url !== '/404.html').map((p) => p.url);
+    const real = pages.filter((p) => p.url !== '/404.html' && !p.url.startsWith('/esboco/')).map((p) => p.url);
     const missing = real.filter((u) => !sm.includes(`<loc>https://www.casadosruis.com${u}</loc>`));
     failures.push(...(sm ? [] : ['sitemap.xml  não existe']), ...missing.map((u) => `sitemap.xml  falta ${u}`));
     if (sm) { const n = (sm.match(/hreflang="en"/g) || []).length; if (n < real.length) failures.push(`sitemap.xml  hreflang em falta (${n}/${real.length})`); }
@@ -156,7 +156,7 @@ if (process.argv.includes('--lighthouse') && !failures.length) {
   const srv = await serve();
   fs.mkdirSync(path.join(ROOT, '.lighthouse'), { recursive: true });
   const rows = [];
-  for (const u of ['/', '/quartos/', '/reservas/']) {
+  for (const u of ['/', '/quartos/', '/reservas/', ...(fs.existsSync(path.join(ROOT, 'esboco/index.html')) ? ['/esboco/'] : [])]) {
     const out = path.join(ROOT, '.lighthouse', u.replace(/\W/g, '_') + '.json');
     let r;
     try { r = await run('npx', ['--yes', 'lighthouse@12', BASE + u, '--output=json', `--output-path=${out}`, '--quiet',

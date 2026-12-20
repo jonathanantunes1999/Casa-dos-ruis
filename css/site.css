@@ -197,3 +197,53 @@ a { color: var(--gold); }
 /* Menu aberto no telemóvel: fundo sólido e sem botão fixo por cima */
 .menu-open .site-header { background: var(--bg); }
 .menu-open .sticky-cta { display: none; }
+
+/* ===== Esboço editorial (Início) ===== */
+.ed .hero::after { background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 42%, color-mix(in srgb, var(--bg) 40%, transparent) 72%, color-mix(in srgb, var(--bg) 62%, transparent) 100%); }
+.ed .hero h1 { font-size: clamp(2.75rem, 7.5vw, 6rem); max-width: 16ch; line-height: 0.98; letter-spacing: -0.01em; }
+.ed .hero-actions { margin-top: var(--space-8); }
+.ed-num { display: block; font-family: var(--font-display); font-size: clamp(5rem, 13vw, 9rem); line-height: 0.8; color: transparent; -webkit-text-stroke: 1px var(--gold); opacity: 0.8; margin-bottom: var(--space-8); }
+.ed-sec { padding-block: var(--space-24); }
+.ed-sec h2, .ed-final h2 { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.02; }
+.ed-grid { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 62rem) { .ed-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-24); align-items: center; } }
+
+/* A linha da colina (SVG do logo) */
+.ed-line { padding-block: var(--space-12) 0; overflow: hidden; }
+.vine { display: block; width: 100%; height: auto; max-width: 72rem; margin-inline: auto; }
+.vine .draw { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vine .grapes circle { fill: var(--gold); }
+@media (max-width: 47.99rem) { .vine .draw { stroke-width: 8; } }
+.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
+.js-reveal .vine.is-visible .draw { stroke-dashoffset: 0; }
+.js-reveal .vine .grapes { opacity: 0; transition: opacity 800ms var(--ease) 2s; }
+.js-reveal .vine.is-visible .grapes { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .js-reveal .vine .draw { stroke-dashoffset: 0; } .js-reveal .vine .grapes { opacity: 1; } }
+
+/* A casa: imagens sobrepostas */
+.ed-stack { position: relative; padding-bottom: 14%; }
+.ed-stack img { display: block; height: auto; }
+.ed-main { width: 84%; margin-left: auto; }
+.ed-inset { position: absolute; left: 0; bottom: 0; width: 46%; border: 0.5rem solid var(--bg); }
+
+/* Quartos: faixa que se arrasta */
+.ed-rooms { background: var(--surface); padding-block: var(--space-24); }
+.ed-rooms-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-12); }
+.ed-strip { display: flex; gap: var(--space-6); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(var(--space-6), calc((100% - var(--container)) / 2 + var(--space-6))) var(--space-6); scroll-padding-inline: max(var(--space-6), calc((100% - var(--container)) / 2 + var(--space-6))); scrollbar-color: var(--gold) var(--stone); overscroll-behavior-x: contain; }
+.ed-room { flex: 0 0 min(80%, 26rem); scroll-snap-align: start; color: var(--text); text-decoration: none; display: block; }
+.ed-room img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); transition: transform 400ms var(--ease); }
+.ed-room:hover img { transform: scale(1.02); }
+.ed-room-meta { display: flex; align-items: baseline; gap: var(--space-4); padding-top: var(--space-4); }
+.ed-room-meta .n { font-family: var(--font-display); color: var(--gold); font-size: 1.25rem; }
+.ed-room-meta h3 { margin: 0; font-size: 1.75rem; }
+.ed-room-meta p { margin: 0; color: var(--muted); font-size: 0.875rem; margin-left: auto; }
+
+/* Vinho: imagem a toda a largura */
+.ed-wine { position: relative; min-height: 80vh; display: flex; align-items: center; overflow: hidden; }
+.ed-wine > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ed-wine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 45%, color-mix(in srgb, var(--bg) 20%, transparent) 100%); }
+.ed-wine-body { position: relative; z-index: 1; max-width: 34rem; padding-block: var(--space-24); }
+
+/* Fecho */
+.ed-final { text-align: center; padding-block: var(--space-24) var(--space-16); }
+.ed-final .vine { max-width: 40rem; margin-top: var(--space-12); }
