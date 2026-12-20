@@ -340,6 +340,27 @@ async function editorialChecks(ctx, url) {
     return [await count(a), await count(b)];
   }, [masked, full]);
   check('folha e uvas inteiras no fim da animação (sem corte da máscara)', gold[1] > 500 && gold[0] >= gold[1] * 0.995, `(com máscara ${gold[0]} px, sem máscara ${gold[1]} px)`);
+  // a folha nunca aparece aos bocados: com a linha toda desenhada mas a folha ainda por revelar não há folha visível,
+  // e a folha só começa a aparecer depois de a linha acabar de se desenhar (verificação sem depender de relógios).
+  const goldRight = (b64) => page.evaluate(async (data) => {
+    const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+    const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d'); c.drawImage(bmp, 0, 0);
+    const d = c.getImageData(Math.floor(bmp.width * 0.9), 0, Math.ceil(bmp.width * 0.1), bmp.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] > 110 && d[i + 2] < 140) n++;
+    return n;
+  }, b64);
+  const freeze = await page.addStyleTag({ content: '.vine .draw { stroke-dashoffset: 0 !important; transition: none !important; } .vine .mask-end { opacity: 0 !important; transition: none !important; } .vine .grape, .vine .roof { transition: none !important; }' });
+  await page.locator('.ed-line .vine').first().evaluate((v) => v.classList.add('is-visible'));
+  const leafHidden = await goldRight((await page.locator('.ed-line .vine').first().screenshot()).toString('base64'));
+  await freeze.evaluate((e) => e.remove());
+  const timing = await page.evaluate(() => {
+    const secs = (v) => parseFloat(v.split(',')[0]);
+    const v = document.querySelector('.ed-line .vine');
+    return { drawEnd: secs(getComputedStyle(v.querySelector('.draw')).transitionDuration) + secs(getComputedStyle(v.querySelector('.draw')).transitionDelay), leafStart: secs(getComputedStyle(v.querySelector('.mask-end')).transitionDelay) };
+  });
+  check('com a linha toda desenhada a folha ainda não aparece', leafHidden <= 20, `(${leafHidden} px)`);
+  check('a folha só aparece depois de a linha acabar de se desenhar', timing.leafStart >= timing.drawEnd, JSON.stringify(timing));
+
   // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
   const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
     roof: v.querySelectorAll('[data-part="roof"]').length, hill: v.querySelectorAll('[data-part="hill"]').length, grapes: v.querySelectorAll('[data-part="grape"]').length,
