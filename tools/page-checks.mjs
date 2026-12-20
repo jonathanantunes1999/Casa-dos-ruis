@@ -274,6 +274,36 @@ async function wineChecks(ctx, url, h1) {
   await commonChecks(ctx, url);
 }
 
+// Hero: sem a linha "Boutique · Wine · Tourism" e com texto legível sobre a fotografia (medido nos pixeis reais).
+async function heroChecks({ page, check }) {
+  const t = await page.locator('.hero').innerText();
+  check('hero sem "Boutique · Wine · Tourism"', !/Boutique\s*·\s*Wine\s*·\s*Tourism/i.test(t));
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 800 }]) {
+    await page.setViewportSize(vp);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    for (const sel of ['.hero h1', '.hero .lead', '.site-header .nav a:not(.btn)']) {
+      const box = await page.locator(sel).first().boundingBox();
+      if (!box) continue;  // menu fechado no telemóvel
+      await page.locator('.hero-content, .site-header').evaluateAll((els) => els.forEach((e) => { e.style.visibility = 'hidden'; }));
+      await page.waitForTimeout(150);
+      const png = (await page.screenshot({ clip: box })).toString('base64');
+      await page.locator('.hero-content, .site-header').evaluateAll((els) => els.forEach((e) => { e.style.visibility = ''; }));
+      const ratio = await page.evaluate(async (b64) => {
+        const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+        const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d'); c.drawImage(bmp, 0, 0);
+        const d = c.getImageData(0, 0, bmp.width, bmp.height).data;
+        const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        const ls = []; for (let i = 0; i < d.length; i += 4) ls.push(0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]));
+        ls.sort((a, b) => a - b); const bg = ls[Math.floor(ls.length * 0.95)];
+        const tx = 0.2126 * lin(0xF3) + 0.7152 * lin(0xEE) + 0.0722 * lin(0xE6);
+        return (tx + 0.05) / (bg + 0.05);
+      }, png);
+      check(`texto do hero legível (${sel}, ${vp.width}px)`, ratio >= 4.5, `(contraste ${ratio.toFixed(2)})`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, url); };
 
 export const pageChecks = {
@@ -284,6 +314,7 @@ export const pageChecks = {
   },
   '/': wrap('/', async (ctx) => {
     ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
+    await heroChecks(ctx);
     await commonChecks(ctx, '/');
   }),
   '/a-casa/': wrap('/a-casa/', (c) => textPage(c, '/a-casa/', 'A Casa', ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'])),
@@ -295,6 +326,7 @@ export const pageChecks = {
 
   '/en/': wrap('/en/', async (ctx) => {
     ctx.check('h1 do Início EN', (await ctx.page.locator('h1').innerText()).trim() === 'Sleep in the heart of the Douro wine region');
+    await heroChecks(ctx);
     await commonChecks(ctx, '/en/');
   }),
   '/en/the-house/': wrap('/en/the-house/', (c) => textPage(c, '/en/the-house/', 'The House', ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'])),

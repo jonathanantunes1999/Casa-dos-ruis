@@ -103,11 +103,15 @@ a { color: var(--gold); }
 
 /* Hero */
 .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; }
-.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 62%, transparent); }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; animation: hero-zoom 18s var(--ease) both; }
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 38%, color-mix(in srgb, var(--bg) 22%, transparent) 72%, color-mix(in srgb, var(--bg) 40%, transparent) 100%); }
+.hero { overflow: hidden; }
 .hero-content { position: relative; z-index: 1; padding-block: var(--space-24) var(--space-16); }
+.hero-content::before { content: ""; display: block; width: 3.5rem; height: 1px; background: var(--gold); margin-bottom: var(--space-6); }
+.hero h1 { max-width: 16ch; text-wrap: balance; }
 .hero .lead { color: var(--text); }
-@media (max-width: 47.99rem) { .hero-content { padding-bottom: 6rem; } }
+@media (max-width: 47.99rem) { .hero-content { padding-bottom: 6rem; } .hero-actions .btn--wine { display: none; } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
 .page-head { padding-block: 9rem var(--space-12); background: var(--surface); }
 
