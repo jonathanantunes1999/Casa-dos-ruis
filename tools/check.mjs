@@ -101,6 +101,16 @@ try {
     const icon = await page.evaluate(() => document.querySelector('link[rel="icon"]')?.href || '');
     const iconOk = icon ? (icon.startsWith('data:') || (await page.request.get(icon)).status() === 200) : false;
     check('favicon existe e carrega (evita erro 404 no browser)', iconOk, `(${icon})`);
+    const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"]')].map((l) => ({ href: l.href, media: l.getAttribute('media') || '' })));
+    check('favicon com versão clara e escura (logo branco só se vê em separador escuro)', icons.length >= 2 && icons.some((i) => /dark/.test(i.media)) && icons.some((i) => !i.media), JSON.stringify(icons.map((i) => i.media)));
+    const px = await page.evaluate(async (list) => Promise.all(list.map(async (i) => {
+      const b = await createImageBitmap(await (await fetch(i.href)).blob());
+      const c = new OffscreenCanvas(b.width, b.height).getContext('2d'); c.drawImage(b, 0, 0);
+      const d = c.getImageData(0, 0, b.width, b.height).data; let opaque = 0;
+      for (let k = 3; k < d.length; k += 4) if (d[k] > 200) opaque++;
+      return { corner: d[3], opaque: opaque / (b.width * b.height) };
+    })), icons);
+    check('favicon com fundo transparente e logo visível', px.length > 0 && px.every((p) => p.corner === 0 && p.opaque > 0.01), JSON.stringify(px));
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
