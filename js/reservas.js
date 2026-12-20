@@ -64,14 +64,6 @@ function init(form) {
   const estado = document.getElementById('estado');
   const read = () => Object.fromEntries(FIELDS.map((f) => [f, el(f).value]));
 
-  // Datas e pessoas vindas da barra do Início (?entrada=...&saida=...&pessoas=...)
-  const q = new URLSearchParams(location.search);
-  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
-  if (isoDate.test(q.get('entrada') || '')) el('entrada').value = q.get('entrada');
-  if (isoDate.test(q.get('saida') || '')) el('saida').value = q.get('saida');
-  const nQ = Number(q.get('pessoas'));
-  if (Number.isInteger(nQ) && nQ >= 1 && nQ <= 10) el('pessoas').value = String(nQ);
-
   const entrada = el('entrada'), saida = el('saida');
   entrada.min = today(); saida.min = today();
   entrada.addEventListener('change', () => { if (entrada.value) saida.min = entrada.value; });

@@ -450,28 +450,15 @@ async function editorialChecks(ctx, url) {
   check('quartos ligam à página dos quartos', (await page.locator('.ed-strip a[href$="/quartos/"], .ed-strip a[href$="/rooms/"], .ed-strip a[href$="/zimmer/"], .ed-strip a[href$="/habitaciones/"], .ed-strip a[href$="/chambres/"]').count()) === 5);
 }
 
-// Barra de datas no hero: leva à página de reservas já preenchida; já não há dois botões lado a lado.
-async function heroBarChecks({ page, check, browser, base }, url, bookUrl) {
-  const f = await page.locator('.hero form.hero-book').evaluate((e) => ({
-    action: new URL(e.action).pathname, method: e.method,
-    names: [...e.querySelectorAll('input')].map((i) => i.name),
-    labels: [...e.querySelectorAll('input')].map((i) => (document.querySelector(`label[for="${i.id}"]`)?.textContent || '').trim()),
-    btn: (e.querySelector('button[type=submit]')?.textContent || '').trim(), min: e.querySelector('input[name=entrada]').min,
+// Hero: botão "Pedir reserva" e ligação "Ver os quartos" (sem barra de datas).
+async function heroButtonsChecks({ page, check }, bookUrl, roomsUrl) {
+  const h = await page.locator('.hero').evaluate((e) => ({
+    forms: e.querySelectorAll('form').length,
+    wine: [...e.querySelectorAll('.hero-actions a.btn--wine')].map((a) => new URL(a.href).pathname),
+    ghost: [...e.querySelectorAll('.hero-actions a.btn--ghost')].map((a) => new URL(a.href).pathname),
   }));
-  check('barra de datas leva à página de reservas (GET)', f.action === bookUrl && f.method === 'get', JSON.stringify([f.action, f.method]));
-  check('campos entrada, saida e pessoas com etiqueta visível e botão com texto', JSON.stringify(f.names) === '["entrada","saida","pessoas"]' && f.labels.every((l) => l.length > 2) && f.btn.length > 5, JSON.stringify(f));
-  check('datas com mínimo = hoje', /^\d{4}-\d{2}-\d{2}$/.test(f.min), f.min);
-  check('hero sem os dois botões lado a lado', (await page.locator('.hero a.btn').count()) === 0);
-  const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-  const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const p = await c.newPage();
-  await p.goto(base + url);
-  await p.fill('.hero-book input[name=entrada]', iso(20)); await p.fill('.hero-book input[name=saida]', iso(23)); await p.fill('.hero-book input[name=pessoas]', '3');
-  await Promise.all([p.waitForURL((u) => u.pathname === bookUrl), p.locator('.hero-book button[type=submit]').click()]);
-  await p.waitForLoadState('load');
-  const got = await p.evaluate(() => ({ e: document.getElementById('entrada').value, s: document.getElementById('saida').value, n: document.getElementById('pessoas').value, wa: document.getElementById('whatsapp').href }));
-  check('a página de reservas chega preenchida com as datas e as pessoas', got.e === iso(20) && got.s === iso(23) && got.n === '3' && got.wa.includes(encodeURIComponent(iso(20))), JSON.stringify(got));
-  await c.close();
+  check('hero sem barra de datas', h.forms === 0, JSON.stringify(h));
+  check('hero com o botão de reserva e a ligação aos quartos', JSON.stringify(h.wine) === JSON.stringify([bookUrl]) && JSON.stringify(h.ghost) === JSON.stringify([roomsUrl]), JSON.stringify(h));
 }
 
 // Cabeçalho: transparente no topo, fixo e em vidro fosco ao descer; o menu continua legível sobre qualquer parte da página.
@@ -546,7 +533,7 @@ for (const lang of LANGS) {
   pageChecks[home] = wrap(home, async (ctx) => {
     ctx.check('h1 do Início', (await ctx.page.locator('h1').innerText()).trim() === E.home);
     await heroChecks(ctx);
-    await heroBarChecks(ctx, home, book);
+    await heroButtonsChecks(ctx, book, rooms);
     await editorialChecks(ctx, home);
     await glassHeaderChecks(ctx, home);
     await commonChecks(ctx, home);

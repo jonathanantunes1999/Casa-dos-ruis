@@ -49,12 +49,10 @@
       <div class="container hero-content">
         <h1>Cinco quartos numa casa antiga de Tabuaço, de frente para o jardim.</h1>
         <p class="lead">Paredes de granito, fogão a lenha na sala e pequeno-almoço feito em casa.</p>
-        <form class="hero-book" action="/reservas/" method="get">
-          <div class="hero-book-field"><label for="hb-entrada">Entrada</label><input id="hb-entrada" name="entrada" type="date" required></div>
-          <div class="hero-book-field"><label for="hb-saida">Saída</label><input id="hb-saida" name="saida" type="date" required></div>
-          <div class="hero-book-field hero-book-field--n"><label for="hb-pessoas">Pessoas</label><input id="hb-pessoas" name="pessoas" type="number" min="1" max="10" value="2" inputmode="numeric" required></div>
-          <button class="btn btn--wine" type="submit">Ver disponibilidade</button>
-        </form>
+        <div class="hero-actions">
+          <a class="btn btn--wine" href="./reservas/">Pedir reserva</a>
+          <a class="btn btn--ghost" href="./quartos/">Ver os quartos</a>
+        </div>
       </div>
     </section>
 
@@ -172,6 +170,5 @@
   <a class="btn btn--wine sticky-cta" href="./reservas/">Reservar</a>
   <script src="./js/nav.js" type="module"></script>
   <script src="./js/reveal.js" type="module"></script>
-  <script src="./js/hero-book.js" type="module"></script>
 </body>
 </html>
