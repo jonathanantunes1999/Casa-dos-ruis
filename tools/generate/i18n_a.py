@@ -1,7 +1,7 @@
 # Textos da página Início e A Casa, por idioma.
 HOME = {
  'pt': dict(
-  h1="Dormir no coração do Douro Vinhateiro", lead="Cinco quartos num edifício histórico renovado, em Tabuaço, com vista para o Jardim Conde Ferreira.",
+  h1="Cinco quartos numa casa antiga de Tabuaço, de frente para o jardim.", lead="Paredes de granito, fogão a lenha na sala e pequeno-almoço feito em casa.",
   hero_alt="Vista do Jardim Conde Ferreira e das montanhas do Douro, vista da Casa dos Rui's",
   book="Pedir reserva", see="Ver os quartos",
   e1="A casa", h1a="Uma casa antiga, feita para ficar",
@@ -17,7 +17,7 @@ HOME = {
   title="Casa dos Rui's | Boutique Wine Tourism em Tabuaço, Douro",
   desc="Cinco quartos num edifício histórico renovado, no centro de Tabuaço, com vista para o Jardim Conde Ferreira. Alojamento boutique no Douro Vinhateiro."),
  'en': dict(
-  h1="Sleep in the heart of the Douro wine region", lead="Five rooms in a restored historic building in Tabuaço, overlooking the Conde Ferreira Garden.",
+  h1="Five rooms in an old house in Tabuaço, facing the garden.", lead="Granite walls, a wood-burning stove in the living room and breakfast made in the house.",
   hero_alt="View of the Conde Ferreira Garden and the Douro mountains, seen from Casa dos Rui's",
   book="Request a booking", see="See the rooms",
   e1="The house", h1a="An old house, made to stay in",
@@ -33,7 +33,7 @@ HOME = {
   title="Casa dos Rui's | Boutique Wine Tourism in Tabuaço, Douro",
   desc="Five rooms in a restored historic building in the centre of Tabuaço, overlooking the Conde Ferreira Garden. Boutique stay in the Douro wine region."),
  'de': dict(
-  h1="Schlafen im Herzen der Weinregion Douro", lead="Fünf Zimmer in einem restaurierten historischen Gebäude in Tabuaço, mit Blick auf den Jardim Conde Ferreira.",
+  h1="Fünf Zimmer in einem alten Haus in Tabuaço, gegenüber dem Garten.", lead="Granitwände, ein Holzofen im Wohnzimmer und ein im Haus zubereitetes Frühstück.",
   hero_alt="Blick auf den Jardim Conde Ferreira und die Berge des Douro, vom Casa dos Rui's aus gesehen",
   book="Anfrage senden", see="Zimmer ansehen",
   e1="Das Haus", h1a="Ein altes Haus, gemacht zum Bleiben",
@@ -49,7 +49,7 @@ HOME = {
   title="Casa dos Rui's | Boutique-Unterkunft und Wein in Tabuaço, Douro",
   desc="Fünf Zimmer in einem restaurierten historischen Gebäude im Zentrum von Tabuaço, mit Blick auf den Jardim Conde Ferreira. Boutique-Unterkunft in der Weinregion Douro."),
  'es': dict(
-  h1="Dormir en pleno corazón de la región del Douro", lead="Cinco habitaciones en un edificio histórico restaurado, en Tabuaço, con vistas al Jardim Conde Ferreira.",
+  h1="Cinco habitaciones en una casa antigua de Tabuaço, frente al jardín.", lead="Paredes de granito, estufa de leña en el salón y desayuno hecho en casa.",
   hero_alt="Vista del Jardim Conde Ferreira y de las montañas del Douro desde la Casa dos Rui's",
   book="Solicitar reserva", see="Ver las habitaciones",
   e1="La casa", h1a="Una casa antigua, hecha para quedarse",
@@ -65,7 +65,7 @@ HOME = {
   title="Casa dos Rui's | Alojamiento boutique y vino en Tabuaço, Douro",
   desc="Cinco habitaciones en un edificio histórico restaurado, en el centro de Tabuaço, con vistas al Jardim Conde Ferreira. Alojamiento boutique en la región del Douro."),
  'fr': dict(
-  h1="Dormir au cœur de la région viticole du Douro", lead="Cinq chambres dans un bâtiment historique rénové, à Tabuaço, avec vue sur le Jardim Conde Ferreira.",
+  h1="Cinq chambres dans une maison ancienne de Tabuaço, face au jardin.", lead="Des murs en granit, un poêle à bois dans le salon et un petit-déjeuner préparé à la maison.",
   hero_alt="Vue du Jardim Conde Ferreira et des montagnes du Douro, depuis la Casa dos Rui's",
   book="Demander une réservation", see="Voir les chambres",
   e1="La maison", h1a="Une maison ancienne, faite pour rester",

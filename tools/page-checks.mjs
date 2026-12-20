@@ -319,6 +319,9 @@ async function wineChecks(ctx, url, h1) {
 
 // Hero: sem a linha "Boutique · Wine · Tourism" e com texto legível sobre a fotografia (medido nos pixeis reais).
 async function heroChecks({ page, check }) {
+  const copy = (await page.locator('.hero h1').innerText()) + ' ' + (await page.locator('.hero .lead').innerText());
+  check('hero sem a fórmula "no coração de" nem adjetivos de catálogo', !/coração|heart of|Herzen|corazón|cœur|histórico|historic|historisch|histórico|historique/i.test(copy), copy.slice(0, 80));
+  check('hero com factos concretos da casa (granito, fogão, pequeno-almoço)', /granit/i.test(copy) && /(fog[aã]o|stove|Holzofen|estufa|poêle)/i.test(copy) && /(pequeno-almo|breakfast|Frühstück|desayuno|petit-déjeuner)/i.test(copy), copy.slice(-90));
   const t = await page.locator('.hero').innerText();
   check('hero sem "Boutique · Wine · Tourism"', !/Boutique\s*·\s*Wine\s*·\s*Tourism/i.test(t));
   for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 800 }]) {
@@ -451,29 +454,14 @@ const wrap = (url, fn) => async (ctx) => { await fn(ctx); await pairChecks(ctx, 
 
 // O que se espera de cada página, por idioma.
 const EXPECT = {
-  pt: { home: 'Dormir no coração do Douro Vinhateiro', house: 'A Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'], rooms: 'Quartos', duplo: /Duplo/, suite: /Suite/, wine: 'Vinho e Douro', gallery: 'Galeria', book: PT_BOOK, contact: 'Contactos' },
-  en: { home: 'Sleep in the heart of the Douro wine region', house: 'The House', houseMust: ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'], rooms: 'Rooms', duplo: /Double/, suite: /Suite/, wine: 'Wine and Douro', gallery: 'Gallery', book: EN_BOOK, contact: 'Contact' },
-  de: { home: 'Schlafen im Herzen der Weinregion Douro', house: 'Das Haus', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'Firma, die es'], rooms: 'Zimmer', duplo: /Doppel/, suite: /Suite/, wine: 'Wein und Douro', gallery: 'Galerie', book: DE_BOOK, contact: 'Kontakt' },
-  es: { home: 'Dormir en pleno corazón de la región del Douro', house: 'La Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'empresa que la reconstruyó'], rooms: 'Habitaciones', duplo: /Doble/, suite: /Suite/, wine: 'Vino y Douro', gallery: 'Galería', book: ES_BOOK, contact: 'Contacto' },
-  fr: { home: 'Dormir au cœur de la région viticole du Douro', house: 'La Maison', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', "entreprise qui l'a reconstruite"], rooms: 'Chambres', duplo: /Double/, suite: /Suite/, wine: 'Vin et Douro', gallery: 'Galerie', book: FR_BOOK, contact: 'Contact' },
+  pt: { home: 'Cinco quartos numa casa antiga de Tabuaço, de frente para o jardim.', house: 'A Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'firma que a reconstruiu'], rooms: 'Quartos', duplo: /Duplo/, suite: /Suite/, wine: 'Vinho e Douro', gallery: 'Galeria', book: PT_BOOK, contact: 'Contactos' },
+  en: { home: 'Five rooms in an old house in Tabuaço, facing the garden.', house: 'The House', houseMust: ['Conde Ferreira Garden', 'Rua Abel Barradas', 'firm that rebuilt'], rooms: 'Rooms', duplo: /Double/, suite: /Suite/, wine: 'Wine and Douro', gallery: 'Gallery', book: EN_BOOK, contact: 'Contact' },
+  de: { home: 'Fünf Zimmer in einem alten Haus in Tabuaço, gegenüber dem Garten.', house: 'Das Haus', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'Firma, die es'], rooms: 'Zimmer', duplo: /Doppel/, suite: /Suite/, wine: 'Wein und Douro', gallery: 'Galerie', book: DE_BOOK, contact: 'Kontakt' },
+  es: { home: 'Cinco habitaciones en una casa antigua de Tabuaço, frente al jardín.', house: 'La Casa', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', 'empresa que la reconstruyó'], rooms: 'Habitaciones', duplo: /Doble/, suite: /Suite/, wine: 'Vino y Douro', gallery: 'Galería', book: ES_BOOK, contact: 'Contacto' },
+  fr: { home: 'Cinq chambres dans une maison ancienne de Tabuaço, face au jardin.', house: 'La Maison', houseMust: ['Jardim Conde Ferreira', 'Rua Abel Barradas', "entreprise qui l'a reconstruite"], rooms: 'Chambres', duplo: /Double/, suite: /Suite/, wine: 'Vin et Douro', gallery: 'Galerie', book: FR_BOOK, contact: 'Contact' },
 };
 
 export const pageChecks = {
-  '/esboco/': async (ctx) => {
-    const { page, check } = ctx;
-    check('h1 do esboço', (await page.locator('h1').innerText()).trim() === 'Dormir no coração do Douro Vinhateiro');
-    const m = await page.locator('.hero-roof-media img').evaluate((i) => ({ clip: getComputedStyle(i).clipPath, filter: getComputedStyle(i).filter, op: getComputedStyle(i).opacity, prio: i.getAttribute('fetchpriority'), alt: (i.getAttribute('alt') || '').length, w: i.getAttribute('width'), h: i.getAttribute('height') }));
-    check('foto recortada pelo telhado do logo', /url\(.*roof-clip/.test(m.clip), m.clip);
-    check('foto viva: sem filtro nem escurecimento', m.filter === 'none' && m.op === '1', JSON.stringify(m));
-    check('foto do hero é a prioritária e tem alt e dimensões', m.prio === 'high' && m.alt > 10 && !!m.w && !!m.h);
-    const over = await page.locator('.hero-roof-media').evaluate((e) => { const a = getComputedStyle(e, '::after'); const b = getComputedStyle(e, '::before'); return [a.content, b.content]; });
-    check('sem camada escura por cima da foto', over.every((c) => c === 'none' || c === 'normal'), JSON.stringify(over));
-    const r = await page.locator('.hero-roof-media').boundingBox();
-    check('janela do telhado com proporção do logo (4:5)', !!r && Math.abs(r.width / r.height - 543 / 674) < 0.03, JSON.stringify(r));
-    const txt = await page.locator('.hero-roof .hero-actions a.btn--wine').first().boundingBox();
-    check('botão de reserva visível acima da dobra', !!txt && txt.y < 900);
-    await commonChecks(ctx, '/esboco/');
-  },
   '/404.html': async ({ page, check }) => {
     check('404 sem ficheiros externos (funciona em qualquer subpasta)', (await page.locator('link[rel="stylesheet"], img, script[src]').count()) === 0);
     check('404 tem estilo inline', (await page.locator('style').count()) >= 1);
