@@ -216,17 +216,22 @@ a { color: var(--gold); }
 .vine .logo-fill { fill: var(--gold); }
 .vine .draw { fill: none; stroke: var(--on-wine); stroke-width: 120; stroke-linecap: butt; }
 .vine .mask-end { fill: var(--on-wine); transform-box: fill-box; transform-origin: center; }
-.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease-draw); }
-.js-reveal .vine.is-visible .draw { stroke-dashoffset: 0; }
-.js-reveal .vine .mask-end { transform: scale(0); transition: transform 900ms var(--ease) 2.2s; }
-.js-reveal .vine.is-visible .mask-end { transform: none; }
-.js-reveal .vine .roof { opacity: 0; transform: translateY(14px); transition: opacity 1000ms var(--ease) 0.7s, transform 1000ms var(--ease) 0.7s; }
-.js-reveal .vine.is-visible .roof { opacity: 1; transform: none; }
-.js-reveal .vine .grape { opacity: 0; transition: opacity 450ms var(--ease) calc(1.7s + var(--i) * 90ms); }
-.js-reveal .vine.is-visible .grape { opacity: 1; }
+/* Keyframes (e não transições): arrancam sempre, mesmo se a linha já estiver à vista no carregamento */
+.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.js-reveal .vine.is-visible .draw { animation: vine-draw 2.2s var(--ease-draw) both; }
+.js-reveal .vine .mask-end { transform: scale(0); }
+.js-reveal .vine.is-visible .mask-end { animation: vine-bloom 900ms var(--ease) 2.2s both; }
+.js-reveal .vine .roof { opacity: 0; }
+.js-reveal .vine.is-visible .roof { animation: vine-roof 1000ms var(--ease) 0.7s both; }
+.js-reveal .vine .grape { opacity: 0; }
+.js-reveal .vine.is-visible .grape { animation: vine-grape 450ms var(--ease) calc(1.7s + var(--i) * 90ms) both; }
+@keyframes vine-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vine-bloom { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes vine-roof { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes vine-grape { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .js-reveal .vine .draw { stroke-dashoffset: 0; }
-  .js-reveal .vine .roof, .js-reveal .vine .grape { opacity: 1; transform: none; }
+  .js-reveal .vine .roof, .js-reveal .vine .grape { opacity: 1; }
   .js-reveal .vine .mask-end { transform: none; }
 }
 

@@ -349,7 +349,7 @@ async function editorialChecks(ctx, url) {
     for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] > 110 && d[i + 2] < 140) n++;
     return n;
   }, b64);
-  const freeze = await page.addStyleTag({ content: '.vine .draw { stroke-dashoffset: 0 !important; transition: none !important; } .vine .mask-end { transform: scale(0) !important; transition: none !important; } .vine .grape, .vine .roof { transition: none !important; }' });
+  const freeze = await page.addStyleTag({ content: '.vine .draw { stroke-dashoffset: 0 !important; animation: none !important; } .vine .mask-end { transform: scale(0) !important; animation: none !important; } .vine .grape, .vine .roof { animation: none !important; }' });
   await page.locator('.ed-line .vine').first().evaluate((v) => v.classList.add('is-visible'));
   const leafHidden = await goldRight((await page.locator('.ed-line .vine').first().screenshot()).toString('base64'));
   await freeze.evaluate((e) => e.remove());
@@ -358,7 +358,7 @@ async function editorialChecks(ctx, url) {
     const v = document.querySelector('.ed-line .vine');
     const draw = getComputedStyle(v.querySelector('.draw'));
     const bloom = getComputedStyle(v.querySelector('.mask-end'));
-    return { drawEnd: secs(draw.transitionDuration) + secs(draw.transitionDelay), leafStart: secs(bloom.transitionDelay), bloom: secs(bloom.transitionDuration), easing: draw.transitionTimingFunction };
+    return { drawEnd: secs(draw.animationDuration) + secs(draw.animationDelay), leafStart: secs(bloom.animationDelay), bloom: secs(bloom.animationDuration), easing: draw.animationTimingFunction };
   });
   check('com a linha toda desenhada a folha ainda não aparece', leafHidden <= 20, `(${leafHidden} px)`);
   check('a folha só aparece depois de a linha acabar de se desenhar', timing.leafStart >= timing.drawEnd, JSON.stringify(timing));
@@ -379,6 +379,28 @@ async function editorialChecks(ctx, url) {
     await tctx.close();
     check(`a linha só se desenha quando está bem à vista (${w}px)`, hit !== null && hit >= 0.7, `(${hit === null ? 'nunca' : Math.round(hit * 100) + '% visível'} ao arrancar)`);
   }
+
+  // a animação tem de correr SEMPRE, também quando a linha já está à vista logo no carregamento
+  // (página recarregada com o scroll a meio: o browser repõe a posição e a linha já está visível no 1.º frame)
+  let animated = 0;
+  const RUNS = 8;
+  for (let r = 0; r < RUNS; r++) {
+    const rctx = await ctx.browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const rp = await rctx.newPage();
+    await rp.goto(ctx.base + url);
+    await rp.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+    await rp.waitForTimeout(150);
+    await rp.addInitScript(() => {});
+    await rp.reload({ waitUntil: 'domcontentloaded' });
+    const seen = await rp.evaluate(() => new Promise((resolve) => {
+      const d = document.querySelector('.ed-line .vine .draw'); const out = []; const t0 = performance.now();
+      const tick = () => { out.push(parseFloat(getComputedStyle(d).strokeDashoffset)); if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else resolve(out); };
+      requestAnimationFrame(tick);
+    }));
+    await rctx.close();
+    if (seen.filter((v) => v > 0.02 && v < 0.98).length >= 5) animated++;
+  }
+  check('a linha anima sempre, mesmo já à vista no carregamento', animated === RUNS, `(${animated}/${RUNS} corridas animaram)`);
 
   // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
   const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
