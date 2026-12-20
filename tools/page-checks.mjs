@@ -15,8 +15,11 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
     check('imagens abaixo da dobra com loading=lazy', notLazy.length === 0, notLazy.map((i) => i.src).join(', '));
   }
   check('rodapé com contactos reais', (await page.locator('.site-footer').innerText()).includes('+351 925 968 305'));
-  const r = await page.locator('a.btn--wine[href$="/reservas/"], a.btn--wine[href$="/booking/"], a.btn--wine[href$="/buchung/"], a.btn--wine[href$="/reservation/"]').first().boundingBox();
-  check('botão Reservar visível acima da dobra', !!r && r.y >= 0 && r.y < 900);
+  check('cabeçalho sem botão Reservar (o botão está no hero e no fim da página)', (await page.locator('.site-header .btn--wine').count()) === 0);
+  if (hero) {
+    const r = await page.locator('.hero a.btn--wine').first().boundingBox();
+    check('botão de reserva visível acima da dobra no hero', !!r && r.y >= 0 && r.y < 900);
+  }
 
   // Sem JavaScript, o conteúdo .reveal tem de estar visível.
   const noJs = await browser.newContext({ javaScriptEnabled: false });

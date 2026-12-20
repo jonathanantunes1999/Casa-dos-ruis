@@ -98,8 +98,7 @@ def page(lang, key, title, desc, main, scripts=(), sticky=True, alternates=True,
       <a class="brand" href="{t['home']}"><img src="/img/logo-branco.webp" alt="{t['logo_alt']}" width="700" height="313"></a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="menu"><span class="sr-only">{t['menu']}</span><span class="nav-toggle-bars" aria-hidden="true"></span></button>
       <nav id="menu" class="nav" aria-label="{t['main_nav']}">
-        {nav}<a class="btn btn--wine" href="{u('reservas', lang)}">{t['book']}</a>
-        {lang_menu(key, lang)}
+        {nav}{lang_menu(key, lang)}
       </nav>
     </div>
   </header>
