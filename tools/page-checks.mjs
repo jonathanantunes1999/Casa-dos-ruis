@@ -365,6 +365,21 @@ async function editorialChecks(ctx, url) {
   check('fim da animação sem pausa nem arrasto: folha logo a seguir à linha e a desabrochar em menos de 1.2 s', timing.leafStart - timing.drawEnd <= 0.05 && timing.bloom >= 0.6 && timing.bloom <= 1.2, JSON.stringify(timing));
   check('a linha não abranda no fim (sem ease-out longo)', !/cubic-bezier\(0\.22, 0\.61, 0\.36, 1\)/.test(timing.easing), timing.easing);
 
+  // a animação da linha só arranca quando ela já está bem à vista (não quando só espreita por baixo da dobra)
+  for (const [w, h] of [[1440, 900], [1920, 1080], [390, 800]]) {
+    const tctx = await ctx.browser.newContext({ viewport: { width: w, height: h } });
+    const tp = await tctx.newPage();
+    await tp.goto(ctx.base + url);
+    const hit = await tp.evaluate(async () => {
+      const v = document.querySelector('.ed-line .vine'); let seen = null;
+      new MutationObserver(() => { if (!seen && v.classList.contains('is-visible')) { const b = v.getBoundingClientRect(); seen = (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height; } }).observe(v, { attributes: true });
+      for (let y = 0; y < 2500 && seen === null; y += 40) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); }
+      return seen;
+    });
+    await tctx.close();
+    check(`a linha só se desenha quando está bem à vista (${w}px)`, hit !== null && hit >= 0.7, `(${hit === null ? 'nunca' : Math.round(hit * 100) + '% visível'} ao arrancar)`);
+  }
+
   // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
   const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
     roof: v.querySelectorAll('[data-part="roof"]').length, hill: v.querySelectorAll('[data-part="hill"]').length, grapes: v.querySelectorAll('[data-part="grape"]').length,
