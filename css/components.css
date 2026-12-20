@@ -151,23 +151,25 @@
 .ed-grid { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 62rem) { .ed-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-24); align-items: center; } }
 
-/* A linha da colina: o contorno verdadeiro do logo, revelado por uma máscara que se desenha */
+/* A linha da colina: o contorno verdadeiro do logo, revelado por uma máscara que se desenha.
+   Ritmo: linha 0–2.2 s (sem abrandar no fim) · telhado 0.7 s · uvas 1.7–2.6 s, uma a uma · folha desabrocha 2.2–3.1 s */
 .ed-line { padding-block: var(--space-12) 0; overflow: hidden; }
 .vine { display: block; width: 100%; height: auto; max-width: 72rem; margin-inline: auto; }
 .vine .logo-fill { fill: var(--gold); }
 .vine .draw { fill: none; stroke: var(--on-wine); stroke-width: 120; stroke-linecap: butt; }
-.vine .mask-end { fill: var(--on-wine); }
-.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
+.vine .mask-end { fill: var(--on-wine); transform-box: fill-box; transform-origin: center; }
+.js-reveal .vine .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease-draw); }
 .js-reveal .vine.is-visible .draw { stroke-dashoffset: 0; }
-.js-reveal .vine .mask-end { opacity: 0; transition: opacity 500ms var(--ease) 2.4s; }
-.js-reveal .vine.is-visible .mask-end { opacity: 1; }
-.js-reveal .vine .roof { opacity: 0; transform: translateY(14px); transition: opacity 900ms var(--ease) 0.9s, transform 900ms var(--ease) 0.9s; }
+.js-reveal .vine .mask-end { transform: scale(0); transition: transform 900ms var(--ease) 2.2s; }
+.js-reveal .vine.is-visible .mask-end { transform: none; }
+.js-reveal .vine .roof { opacity: 0; transform: translateY(14px); transition: opacity 1000ms var(--ease) 0.7s, transform 1000ms var(--ease) 0.7s; }
 .js-reveal .vine.is-visible .roof { opacity: 1; transform: none; }
-.js-reveal .vine .grape { opacity: 0; transition: opacity 600ms var(--ease) calc(1.9s + var(--i) * 140ms); }
+.js-reveal .vine .grape { opacity: 0; transition: opacity 450ms var(--ease) calc(1.7s + var(--i) * 90ms); }
 .js-reveal .vine.is-visible .grape { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .js-reveal .vine .draw { stroke-dashoffset: 0; }
-  .js-reveal .vine .roof, .js-reveal .vine .grape, .js-reveal .vine .mask-end { opacity: 1; transform: none; }
+  .js-reveal .vine .roof, .js-reveal .vine .grape { opacity: 1; transform: none; }
+  .js-reveal .vine .mask-end { transform: none; }
 }
 
 /* A casa: imagens sobrepostas */

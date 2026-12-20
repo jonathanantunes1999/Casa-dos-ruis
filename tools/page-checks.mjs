@@ -349,17 +349,21 @@ async function editorialChecks(ctx, url) {
     for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] > 110 && d[i + 2] < 140) n++;
     return n;
   }, b64);
-  const freeze = await page.addStyleTag({ content: '.vine .draw { stroke-dashoffset: 0 !important; transition: none !important; } .vine .mask-end { opacity: 0 !important; transition: none !important; } .vine .grape, .vine .roof { transition: none !important; }' });
+  const freeze = await page.addStyleTag({ content: '.vine .draw { stroke-dashoffset: 0 !important; transition: none !important; } .vine .mask-end { transform: scale(0) !important; transition: none !important; } .vine .grape, .vine .roof { transition: none !important; }' });
   await page.locator('.ed-line .vine').first().evaluate((v) => v.classList.add('is-visible'));
   const leafHidden = await goldRight((await page.locator('.ed-line .vine').first().screenshot()).toString('base64'));
   await freeze.evaluate((e) => e.remove());
   const timing = await page.evaluate(() => {
     const secs = (v) => parseFloat(v.split(',')[0]);
     const v = document.querySelector('.ed-line .vine');
-    return { drawEnd: secs(getComputedStyle(v.querySelector('.draw')).transitionDuration) + secs(getComputedStyle(v.querySelector('.draw')).transitionDelay), leafStart: secs(getComputedStyle(v.querySelector('.mask-end')).transitionDelay) };
+    const draw = getComputedStyle(v.querySelector('.draw'));
+    const bloom = getComputedStyle(v.querySelector('.mask-end'));
+    return { drawEnd: secs(draw.transitionDuration) + secs(draw.transitionDelay), leafStart: secs(bloom.transitionDelay), bloom: secs(bloom.transitionDuration), easing: draw.transitionTimingFunction };
   });
   check('com a linha toda desenhada a folha ainda não aparece', leafHidden <= 20, `(${leafHidden} px)`);
   check('a folha só aparece depois de a linha acabar de se desenhar', timing.leafStart >= timing.drawEnd, JSON.stringify(timing));
+  check('fim da animação sem pausa nem arrasto: folha logo a seguir à linha e a desabrochar em menos de 1.2 s', timing.leafStart - timing.drawEnd <= 0.05 && timing.bloom >= 0.6 && timing.bloom <= 1.2, JSON.stringify(timing));
+  check('a linha não abranda no fim (sem ease-out longo)', !/cubic-bezier\(0\.22, 0\.61, 0\.36, 1\)/.test(timing.easing), timing.easing);
 
   // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
   const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
