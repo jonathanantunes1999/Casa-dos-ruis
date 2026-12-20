@@ -323,6 +323,23 @@ async function editorialChecks(ctx, url) {
   await page.locator('.ed-line').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(3200);
   const after = await page.locator('.ed-line .vine path.draw').first().evaluate((p) => parseFloat(getComputedStyle(p).strokeDashoffset));
   check('linha da colina desenha-se ao entrar no ecrã', before === false && after === 0, `(antes visível=${before}, depois offset=${after})`);
+  // no fim da animação a folha e as uvas estão inteiras: o desenho revelado tem de igualar o desenho sem máscara
+  const vineLoc = page.locator('.ed-line .vine').first();
+  const masked = (await vineLoc.screenshot()).toString('base64');
+  await page.locator('.ed-line .vine').first().evaluate((v) => v.querySelectorAll('g[mask]').forEach((g) => g.setAttribute('data-mask', g.getAttribute('mask')) || g.removeAttribute('mask')));
+  const full = (await vineLoc.screenshot()).toString('base64');
+  await page.locator('.ed-line .vine').first().evaluate((v) => v.querySelectorAll('g[data-mask]').forEach((g) => g.setAttribute('mask', g.getAttribute('data-mask'))));
+  const gold = await page.evaluate(async ([a, b]) => {
+    const count = async (b64) => {
+      const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+      const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d'); c.drawImage(bmp, 0, 0);
+      const d = c.getImageData(Math.floor(bmp.width * 0.8), 0, Math.ceil(bmp.width * 0.2), bmp.height).data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] > 110 && d[i + 2] < 140) n++;
+      return n;
+    };
+    return [await count(a), await count(b)];
+  }, [masked, full]);
+  check('folha e uvas inteiras no fim da animação (sem corte da máscara)', gold[1] > 500 && gold[0] >= gold[1] * 0.995, `(com máscara ${gold[0]} px, sem máscara ${gold[1]} px)`);
   // a linha é o contorno verdadeiro do logo: telhado, colina com a videira, folha e uvas
   const parts = await page.locator('.vine').evaluateAll((vs) => vs.map((v) => ({
     roof: v.querySelectorAll('[data-part="roof"]').length, hill: v.querySelectorAll('[data-part="hill"]').length, grapes: v.querySelectorAll('[data-part="grape"]').length,
