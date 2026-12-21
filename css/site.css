@@ -327,3 +327,12 @@ html { scroll-padding-top: 5.5rem; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .js-nav .site-header.is-scrolled { background: color-mix(in srgb, var(--bg) 94%, transparent); } }
 @media (prefers-reduced-transparency: reduce) { .js-nav .site-header.is-scrolled { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .menu-open .site-header { background: var(--bg); transition: none; }
+
+/* Transição entre páginas (documentos do mesmo site): o browser faz um fade curto; sem suporte ou com movimento reduzido navega normalmente */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vt-out 180ms var(--ease) both; }
+  ::view-transition-new(root) { animation: vt-in 320ms var(--ease) 60ms both; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
