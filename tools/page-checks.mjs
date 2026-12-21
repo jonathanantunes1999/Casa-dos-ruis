@@ -305,7 +305,52 @@ async function galleryChecks(ctx, url, h1) {
   const p1 = await noJs.newPage(); await p1.goto(base + url);
   check('sem JS não existe diálogo, só links', (await p1.locator('dialog').count()) === 0 && (await p1.locator('.gallery-item[href]').count()) === n);
   await noJs.close();
+  await lightboxLayoutChecks(ctx, url, n);
   await commonChecks(ctx, url);
+}
+
+// Visualizador de fotografias: ecrã inteiro, foto inteira (sem cortes), setas e legenda sempre à vista, fecha ao tocar fora.
+async function lightboxLayoutChecks({ browser, base, check }, url, n) {
+  const box = (loc) => loc.boundingBox();
+  for (const [name, vp, touch] of [['desktop', { width: 1280, height: 800 }, false], ['telemóvel', { width: 390, height: 780 }, true]]) {
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: touch });
+    const p = await ctx.newPage(); await p.goto(base + url);
+    await p.locator('.gallery-item').nth(2).click(); await p.waitForTimeout(500);
+    const dlg = p.locator('dialog.lightbox'), img = dlg.locator('img');
+    await p.waitForFunction(() => document.querySelector('dialog.lightbox img')?.complete && document.querySelector('dialog.lightbox img').naturalWidth > 0);
+    const d = await box(dlg), i = await box(img);
+    const L = `visualizador (${name}): `;
+    check(L + 'ocupa o ecrã todo (sem cartão a flutuar)', !!d && Math.abs(d.x) <= 1 && Math.abs(d.y) <= 1 && Math.abs(d.width - vp.width) <= 1 && Math.abs(d.height - vp.height) <= 1, JSON.stringify(d));
+    const nat = await img.evaluate((e) => e.naturalWidth / e.naturalHeight);
+    check(L + 'foto inteira, dentro do ecrã e sem deformar', !!i && i.x >= 0 && i.y >= 0 && i.x + i.width <= vp.width && i.y + i.height <= vp.height && Math.abs(i.width / i.height - nat) / nat < 0.02, JSON.stringify({ i, nat }));
+    check(L + 'a foto é grande (≥ 55% da altura ou 90% da largura)', !!i && (i.height >= vp.height * 0.55 || i.width >= vp.width * 0.9), JSON.stringify(i));
+    const cap = await box(dlg.locator('.lightbox-caption')), cnt = dlg.locator('.lightbox-count');
+    check(L + 'legenda dentro do ecrã, por baixo da foto', !!cap && cap.y + cap.height <= vp.height && cap.y >= i.y + i.height - 1, JSON.stringify({ cap, i }));
+    check(L + `contador "3 / ${n}"`, ((await cnt.innerText()) || '').replace(/\s+/g, '') === `3/${n}`, await cnt.innerText());
+    const bs = {}; for (const k of ['close', 'prev', 'next']) bs[k] = await box(dlg.locator('.lightbox-' + k));
+    const inScreen = (r) => !!r && r.x >= 0 && r.y >= 0 && r.x + r.width <= vp.width && r.y + r.height <= vp.height && r.width >= 44 && r.height >= 44;
+    check(L + 'fechar, anterior e seguinte à vista e com ≥ 44px', Object.values(bs).every(inScreen), JSON.stringify(bs));
+    const hit = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    check(L + 'as setas não tapam a foto', !hit(bs.prev, i) && !hit(bs.next, i), JSON.stringify({ bs, i }));
+    check(L + 'a página por trás não se mexe', (await p.evaluate(() => getComputedStyle(document.documentElement).overflow)) === 'hidden');
+    // tocar na foto não fecha; tocar no escuro fecha
+    await p.mouse.click(i.x + i.width / 2, i.y + i.height / 2); await p.waitForTimeout(150);
+    check(L + 'clicar na foto não fecha', await dlg.evaluate((e) => e.open));
+    if (touch) {
+      const before = await img.getAttribute('src');
+      const swipe = (x0, x1) => p.evaluate(([x0, x1]) => {
+        const el = document.querySelector('dialog.lightbox img'); const mk = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 });
+        el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(x0)], changedTouches: [mk(x0)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [mk(x1)], bubbles: true }));
+      }, [x0, x1]);
+      await swipe(300, 100); const next = await img.getAttribute('src');
+      await swipe(100, 300); const back = await img.getAttribute('src');
+      check(L + 'deslizar para a esquerda avança e para a direita volta', next !== before && back === before, JSON.stringify({ before, next, back }));
+    }
+    await p.mouse.click(Math.min(8, i.x > 12 ? 8 : 2), vp.height - 8); await p.waitForTimeout(250);
+    check(L + 'clicar no escuro fecha', !(await dlg.evaluate((e) => e.open)));
+    await ctx.close();
+  }
 }
 
 // ---------- Quartos (PT e EN) ----------

@@ -108,15 +108,31 @@
 .gallery-item { display: block; overflow: hidden; border-radius: var(--radius); }
 .gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 300ms var(--ease); }
 .gallery-item:hover img { transform: scale(1.03); }
-.lightbox { max-width: min(96vw, 80rem); max-height: 96vh; width: 100%; padding: var(--space-4); background: var(--bg); color: var(--text); border: 1px solid var(--stone); border-radius: var(--radius); }
-.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 88%, transparent); }
-.lightbox img { width: 100%; max-height: 78vh; object-fit: contain; }
-.lightbox-caption { margin: var(--space-3) 0 0; color: var(--muted); text-align: center; font-size: 0.9375rem; }
-.lightbox-btn { position: absolute; min-width: 2.75rem; min-height: 2.75rem; font-size: 1.75rem; line-height: 1; background: var(--surface); color: var(--text); border: 1px solid var(--muted); border-radius: var(--radius); cursor: pointer; }
+/* Visualizador: ecrã inteiro, foto inteira, controlos em vidro como o resto do site */
+.lightbox { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 96%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: lb-in 250ms var(--ease); }
+@keyframes lb-in { from { opacity: 0; } }
+html:has(dialog.lightbox[open]) { overflow: hidden; }
+.lightbox-stage { display: grid; place-items: center; min-height: 0; padding: 4.5rem var(--space-4) var(--space-2); }
+.lightbox img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 10rem); object-fit: contain; border-radius: var(--radius); box-shadow: 0 1.5rem 4rem color-mix(in srgb, #000 55%, transparent); }
+.lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-4); }
+.lightbox-text { flex: 1; min-width: 0; text-align: center; }
+.lightbox-caption { margin: 0; color: var(--text); font-size: 0.9375rem; }
+.lightbox-count { margin: var(--space-1) 0 0; color: var(--muted); font-size: 0.8125rem; letter-spacing: 0.08em; }
+.lightbox-btn { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; flex: none; color: var(--text); cursor: pointer; border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 74%, transparent); border: 1px solid var(--stone); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: border-color 150ms var(--ease), color 150ms var(--ease); }
 .lightbox-btn:hover { border-color: var(--gold); color: var(--gold); }
-.lightbox-close { top: var(--space-3); right: var(--space-3); z-index: 2; }
-.lightbox-prev { left: var(--space-3); top: 40%; z-index: 2; }
-.lightbox-next { right: var(--space-3); top: 40%; z-index: 2; }
+.lightbox-close { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 2; }
+@media (min-width: 48rem) {
+  .lightbox-stage { padding: 4.5rem 6.5rem var(--space-2); }
+  .lightbox-bar { justify-content: center; padding-bottom: var(--space-6); }
+  .lightbox-text { flex: none; max-width: 40rem; }
+  .lightbox-prev, .lightbox-next { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; }
+  .lightbox-prev { left: var(--space-6); } .lightbox-next { right: var(--space-6); }
+}
+@media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .lightbox { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } .lightbox-btn { background: var(--surface); } }
 
 /* Formulário de reservas */
 .booking { display: grid; gap: var(--space-12); }
