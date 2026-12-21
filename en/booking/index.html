@@ -20,6 +20,7 @@
   <meta property="og:image" content="https://www.casadosruis.com/img/hero-jardim.webp">
   <meta property="og:locale" content="en_GB">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LodgingBusiness", "name": "Casa dos Rui's", "url": "https://www.casadosruis.com/", "image": "https://www.casadosruis.com/img/hero-jardim.webp", "telephone": "+351925968305", "email": "geral@casadosruis.com", "address": {"@type": "PostalAddress", "streetAddress": "Rua Abel Barradas n.º 32", "postalCode": "5120-398", "addressLocality": "Tabuaço", "addressCountry": "PT"}, "contactPoint": [{"@type": "ContactPoint", "telephone": "+351912507828", "contactType": "reservations"}], "sameAs": ["https://www.instagram.com/casadosruis/", "https://www.facebook.com/casadosruistabuaco/"], "description": "Alojamento boutique em Tabuaço, no Douro: três quartos duplos e duas suites num edifício histórico renovado."}</script>
+  <noscript><style>#reserva{display:none}</style></noscript>
   <link rel="icon" type="image/png" href="../../img/favicon-escuro.png">
   <link rel="icon" type="image/png" href="../../img/favicon-claro.png" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="../../fonts/cormorant-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,7 +54,8 @@
 
     <section class="section">
       <div class="container booking">
-        <form id="reserva" class="form" action="mailto:geral@casadosruis.com" method="post" enctype="text/plain" novalidate data-msg-nome="Please enter your name." data-msg-nome-longo="The name is too long (maximum 80 characters)." data-msg-contacto="Enter a valid email or mobile number." data-msg-entrada-obrigatoria="Choose the check-in date." data-msg-entrada-passado="The check-in date cannot be in the past." data-msg-saida-obrigatoria="Choose the check-out date." data-msg-saida-antes="Check-out must be after check-in." data-msg-pessoas="Enter between 1 and 10 guests." data-msg-mensagem="The message is too long (maximum 1000 characters)." data-sending="Sending…" data-success="Request sent. We will reply as soon as possible." data-error="Could not send the request. You can reach us on WhatsApp or by phone." data-opening="Opening your email app… If it does not open, write to geral@casadosruis.com or message us on WhatsApp.">
+        <noscript><p class="booking-nojs">The form needs JavaScript. To book, call us, write to geral@casadosruis.com or use WhatsApp, with the contacts beside this note.</p></noscript>
+        <form id="reserva" class="form" novalidate data-msg-nome="Please enter your name." data-msg-nome-longo="The name is too long (maximum 80 characters)." data-msg-contacto="Enter a valid email or mobile number." data-msg-entrada-obrigatoria="Choose the check-in date." data-msg-entrada-passado="The check-in date cannot be in the past." data-msg-saida-obrigatoria="Choose the check-out date." data-msg-saida-antes="Check-out must be after check-in." data-msg-pessoas="Enter between 1 and 10 guests." data-msg-mensagem="The message is too long (maximum 1000 characters)." data-sending="Sending…" data-success="Request sent. We will reply as soon as possible." data-error="Could not send the request. You can reach us on WhatsApp or by phone." data-opening="Opening your email app… If it does not open, write to geral@casadosruis.com or message us on WhatsApp.">
         <div class="field">
           <label for="nome">Name</label>
           <input id="nome" name="nome" type="text" autocomplete="name" maxlength="120">

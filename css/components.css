@@ -278,3 +278,4 @@ html { scroll-padding-top: 5.5rem; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
+.booking-nojs { padding: var(--space-4); border: 1px solid var(--gold); border-radius: var(--radius); color: var(--text); }

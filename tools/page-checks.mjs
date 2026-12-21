@@ -237,8 +237,14 @@ async function bookingChecks(ctx, url, S) {
 
   check('email com assunto no idioma da página', decodeURIComponent(mailto).includes(S.mail), mailto.slice(0, 80));
 
+  // O formulário não aponta para mailto: (o Chrome trata-o como conteúdo inseguro em HTTPS e baixa as Boas práticas do Lighthouse).
   const formAttrs = await page.locator('#reserva').evaluate((f) => ({ a: f.getAttribute('action'), m: f.getAttribute('method'), e: f.getAttribute('enctype') }));
-  check('formulário tem alternativa sem JS (mailto)', (formAttrs.a || '').startsWith('mailto:geral@casadosruis.com') && formAttrs.m === 'post' && formAttrs.e === 'text/plain', JSON.stringify(formAttrs));
+  check('formulário sem action mailto: (HTTPS limpo)', !formAttrs.a && !formAttrs.m && !formAttrs.e, JSON.stringify(formAttrs));
+  const nj = await ctx.browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  const pj = await nj.newPage(); await pj.goto(ctx.base + url);
+  check('sem JS o formulário esconde-se e aparece a nota com os contactos', !(await pj.locator('#reserva').isVisible()) && (await pj.locator('.booking-nojs').isVisible()) && (await pj.locator('.aside-card a[href^="tel:"]').first().isVisible()) && (await pj.locator('.aside-card a[href^="mailto:"]').isVisible()));
+  await nj.close();
+  check('com JS não aparece a nota sem JS', !(await page.locator('.booking-nojs').isVisible()));
 
   check('campo de contacto sem teclado de email', (await page.locator('#contacto').getAttribute('inputmode')) !== 'email');
 

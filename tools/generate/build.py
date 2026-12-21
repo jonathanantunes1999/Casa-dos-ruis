@@ -215,6 +215,14 @@ def galeria(lang):
     </section>'''
     write(u('galeria', lang), page(lang, 'galeria', s['title'], s['desc'], main, scripts=('/js/gallery.js',)))
 
+NOJS = {  # nota mostrada só sem JavaScript (o formulário precisa de JS)
+    'pt': 'O formulário precisa de JavaScript. Para reservar, ligue-nos, escreva para geral@casadosruis.com ou use o WhatsApp, nos contactos ao lado.',
+    'en': 'The form needs JavaScript. To book, call us, write to geral@casadosruis.com or use WhatsApp, with the contacts beside this note.',
+    'de': 'Das Formular benötigt JavaScript. Zum Buchen rufen Sie uns an, schreiben Sie an geral@casadosruis.com oder nutzen Sie WhatsApp (Kontakte daneben).',
+    'es': 'El formulario necesita JavaScript. Para reservar, llámenos, escriba a geral@casadosruis.com o use WhatsApp, con los contactos que hay al lado.',
+    'fr': 'Le formulaire a besoin de JavaScript. Pour réserver, appelez-nous, écrivez à geral@casadosruis.com ou utilisez WhatsApp, avec les contacts à côté.',
+}
+
 def reservas(lang):
     s = BOOK[lang]; C = CONTACT[lang]
     def field(id, ctrl):
@@ -225,7 +233,7 @@ def reservas(lang):
         </div>'''
     data = ' '.join(f'data-msg-{k.replace("_","-")}="{_html.escape(v)}"' for k, v in s['msg'].items())
     data += f' data-sending="{_html.escape(s["sending"])}" data-success="{_html.escape(s["success"])}" data-error="{_html.escape(s["error"])}" data-opening="{_html.escape(s["opening"])}"'
-    form = f'''<form id="reserva" class="form" action="mailto:geral@casadosruis.com" method="post" enctype="text/plain" novalidate {data}>
+    form = f'''<form id="reserva" class="form" novalidate {data}>
 {field('nome', '<input id="nome" name="nome" type="text" autocomplete="name" maxlength="120">')}
 {field('contacto', '<input id="contacto" name="contacto" type="text" inputmode="text">')}
         <div class="form-row">
@@ -241,6 +249,7 @@ def reservas(lang):
 
     <section class="section">
       <div class="container booking">
+        <noscript><p class="booking-nojs">{NOJS[lang]}</p></noscript>
         {form}
         <aside class="aside-card">
           <h2>{s['aside_h']}</h2>
@@ -253,7 +262,7 @@ def reservas(lang):
         </aside>
       </div>
     </section>'''
-    write(u('reservas', lang), page(lang, 'reservas', s['title'], s['desc'], main, scripts=('/js/reservas.js',), sticky=False))
+    write(u('reservas', lang), page(lang, 'reservas', s['title'], s['desc'], main, scripts=('/js/reservas.js',), sticky=False, head_extra='\n  <noscript><style>#reserva{display:none}</style></noscript>'))
 
 def contactos(lang):
     s = CONTACT[lang]
