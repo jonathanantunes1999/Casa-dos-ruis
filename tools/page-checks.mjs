@@ -99,16 +99,16 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
   await transitionChecks({ browser, base }, check, url);
 }
 
-// Transição suave entre páginas (View Transitions entre documentos): o browser cria a transição ao navegar; com movimento reduzido não.
+// Transição suave entre páginas (View Transitions entre documentos): ao sair, a página pede a transição; com movimento reduzido não.
 async function transitionChecks({ browser, base }, check, url) {
   for (const [name, opts, expected] of [['normal', {}, true], ['movimento reduzido', { reducedMotion: 'reduce' }, false]]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
-    await ctx.addInitScript(() => addEventListener('pagereveal', (e) => { window.__vt = !!e.viewTransition; }));
+    await ctx.addInitScript(() => addEventListener('pageswap', (e) => { try { sessionStorage.vtSwap = String(!!e.viewTransition); } catch {} }));
     const p = await ctx.newPage(); await p.goto(base + url);
     const link = p.locator('.site-header .nav > a:not([aria-current])').first();
     await Promise.all([p.waitForURL((u) => u.pathname !== url), link.click()]);
     await p.waitForLoadState('load'); await p.waitForTimeout(200);
-    const vt = await p.evaluate(() => window.__vt === true);
+    const vt = await p.evaluate(() => sessionStorage.vtSwap === 'true');  // a página que sai pede a transição (se a nova ficar pronta antes da captura, o browser navega normalmente)
     check(`transição entre páginas (${name}): ${expected ? 'o browser anima a navegação' : 'sem animação'}`, vt === expected, `(${vt})`);
     await ctx.close();
   }
