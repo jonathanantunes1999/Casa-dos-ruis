@@ -95,6 +95,42 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
     check('botão fixo Reservar visível no telemóvel', !!sticky && sticky.y > 400);
   }
   await mob.close();
+  await toTopChecks({ browser, base }, check, url, opts);
+}
+
+// Botão "voltar ao topo": só aparece depois de descer, nunca tapa o botão Reservar, leva ao topo e devolve o foco.
+const TO_TOP = { pt: 'Voltar ao topo', en: 'Back to top', de: 'Nach oben', es: 'Volver arriba', fr: 'Retour en haut' };
+async function toTopChecks({ browser, base }, check, url, opts) {
+  const lang = LOCATE[url]?.lang;
+  const label = TO_TOP[lang];
+  for (const [name, vp] of [['desktop', { width: 1280, height: 800 }], ['telemóvel', { width: 375, height: 700 }]]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const p = await ctx.newPage(); await p.goto(base + url); await p.waitForTimeout(300);
+    const btn = p.locator('.to-top');
+    check(`voltar ao topo (${name}): existe um só botão`, (await btn.count()) === 1);
+    check(`voltar ao topo (${name}): nome acessível "${label}"`, (await btn.getAttribute('aria-label')) === label, `(${await btn.getAttribute('aria-label')})`);
+    check(`voltar ao topo (${name}): escondido no topo e fora da ordem de tabulação`, !(await btn.isVisible()) && (await btn.evaluate((e) => getComputedStyle(e).visibility)) === 'hidden');
+    const max = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    if (max < 500) { check(`voltar ao topo (${name}): página curta, não precisa de botão`, true); await ctx.close(); continue; }
+    await p.evaluate(() => scrollTo({ top: 700, behavior: 'instant' })); await p.waitForTimeout(500);
+    check(`voltar ao topo (${name}): aparece depois de descer`, await btn.isVisible());
+    const r = await btn.boundingBox();
+    check(`voltar ao topo (${name}): alvo de toque ≥ 44px e dentro do ecrã`, !!r && r.width >= 44 && r.height >= 44 && r.x + r.width <= vp.width && r.y + r.height <= vp.height, JSON.stringify(r));
+    if (opts.sticky !== false && vp.width < 768) {
+      const s = await p.locator('.sticky-cta').boundingBox();
+      const overlap = !!r && !!s && r.x < s.x + s.width && r.x + r.width > s.x && r.y < s.y + s.height && r.y + r.height > s.y;
+      check('voltar ao topo (telemóvel): não tapa o botão Reservar', !!s && !overlap, JSON.stringify({ r, s }));
+    }
+    await btn.focus(); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => scrollY === 0, null, { timeout: 4000 }).catch(() => {});
+    check(`voltar ao topo (${name}): leva ao topo`, (await p.evaluate(() => scrollY)) === 0);
+    check(`voltar ao topo (${name}): o foco fica no cabeçalho e o botão volta a esconder-se`, (await p.evaluate(() => !!document.activeElement.closest('.site-header'))) && !(await btn.isVisible()));
+    await ctx.close();
+  }
+  const nj = await browser.newContext({ javaScriptEnabled: false });
+  const pn = await nj.newPage(); await pn.goto(base + url);
+  check('voltar ao topo: sem JS não aparece (não faria nada)', !(await pn.locator('.to-top').isVisible()));
+  await nj.close();
 }
 
 // ---------- Idiomas (PT, EN, DE, ES, FR) ----------

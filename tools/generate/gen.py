@@ -13,27 +13,27 @@ _common = dict(logo_alt="Casa dos Rui's, Boutique Wine Tourism, Tabuaço, Douro"
 L = {
  'pt': dict(_common, home='/', skip='Saltar para o conteúdo', menu='Menu', lang_label='Idioma',
    nav=[('casa','A Casa'),('quartos','Quartos'),('vinho','Vinho e Douro'),('galeria','Galeria'),('contactos','Contactos')],
-   book='Reservar', main_nav='Principal', f_contact='Contactos', f_follow='Siga-nos', f_menu='Ementa do restaurante',
+   to_top='Voltar ao topo', book='Reservar', main_nav='Principal', f_contact='Contactos', f_follow='Siga-nos', f_menu='Ementa do restaurante',
    addr='Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal',
    legal="© <span data-year>2026</span> Casa dos Rui's. Todos os direitos reservados."),
  'en': dict(_common, home='/en/', skip='Skip to content', menu='Menu', lang_label='Language',
    nav=[('casa','The House'),('quartos','Rooms'),('vinho','Wine and Douro'),('galeria','Gallery'),('contactos','Contact')],
-   book='Book', main_nav='Main', f_contact='Contact', f_follow='Follow us', f_menu='Restaurant menu',
+   to_top='Back to top', book='Book', main_nav='Main', f_contact='Contact', f_follow='Follow us', f_menu='Restaurant menu',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. All rights reserved."),
  'de': dict(_common, home='/de/', skip='Zum Inhalt springen', menu='Menü', lang_label='Sprache',
    nav=[('casa','Das Haus'),('quartos','Zimmer'),('vinho','Wein und Douro'),('galeria','Galerie'),('contactos','Kontakt')],
-   book='Buchen', main_nav='Hauptmenü', f_contact='Kontakt', f_follow='Folgen Sie uns', f_menu='Speisekarte des Restaurants',
+   to_top='Nach oben', book='Buchen', main_nav='Hauptmenü', f_contact='Kontakt', f_follow='Folgen Sie uns', f_menu='Speisekarte des Restaurants',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. Alle Rechte vorbehalten."),
  'es': dict(_common, home='/es/', skip='Ir al contenido', menu='Menú', lang_label='Idioma',
    nav=[('casa','La Casa'),('quartos','Habitaciones'),('vinho','Vino y Douro'),('galeria','Galería'),('contactos','Contacto')],
-   book='Reservar', main_nav='Principal', f_contact='Contacto', f_follow='Síganos', f_menu='Carta del restaurante',
+   to_top='Volver arriba', book='Reservar', main_nav='Principal', f_contact='Contacto', f_follow='Síganos', f_menu='Carta del restaurante',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. Todos los derechos reservados."),
  'fr': dict(_common, home='/fr/', skip='Aller au contenu', menu='Menu', lang_label='Langue',
    nav=[('casa','La Maison'),('quartos','Chambres'),('vinho','Vin et Douro'),('galeria','Galerie'),('contactos','Contact')],
-   book='Réserver', main_nav='Principal', f_contact='Contact', f_follow='Suivez-nous', f_menu='Carte du restaurant',
+   to_top='Retour en haut', book='Réserver', main_nav='Principal', f_contact='Contact', f_follow='Suivez-nous', f_menu='Carte du restaurant',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. Tous droits réservés."),
 }
@@ -132,7 +132,8 @@ def page(lang, key, title, desc, main, scripts=(), sticky=True, alternates=True,
     </div>
     <div class="container legal">{t['legal']}</div>
   </footer>
-{stk}{scr}
+{stk}
+  <button type="button" class="to-top" aria-label="{t['to_top']}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>{scr}
 </body>
 </html>
 '''

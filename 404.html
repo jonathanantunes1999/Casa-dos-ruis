@@ -141,6 +141,24 @@ a { color: var(--gold); }
 .sticky-cta { position: fixed; z-index: 30; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
 @media (min-width: 48rem) { .sticky-cta { display: none; } }
 
+/* Voltar ao topo: só com JS; à direita, acima do botão fixo no telemóvel */
+.to-top { display: none; }
+.js-nav .to-top {
+  display: grid; place-items: center; position: fixed; z-index: 29; right: var(--space-4); bottom: var(--space-4);
+  width: 3rem; height: 3rem; padding: 0; border-radius: 50%; cursor: pointer; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 74%, transparent); border: 1px solid var(--stone);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 250ms var(--ease), transform 250ms var(--ease), visibility 0s linear 250ms, border-color 150ms var(--ease);
+}
+.js-nav .to-top.is-visible { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.js-nav .to-top:hover { border-color: var(--gold); color: var(--gold); }
+.js-nav .sticky-cta ~ .to-top { bottom: calc(var(--space-4) + 3.5rem + var(--space-3)); }
+@media (min-width: 48rem) { .js-nav .sticky-cta ~ .to-top, .js-nav .to-top { bottom: var(--space-8); right: var(--space-8); } }
+.menu-open .to-top { display: none; }
+@media (prefers-reduced-motion: reduce) { .js-nav .to-top { transition: none; transform: none; } }
+@media (prefers-reduced-transparency: reduce) { .js-nav .to-top { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
 /* Entrada ao fazer scroll: só com JS, e nunca com movimento reduzido */
 .js-reveal .reveal { opacity: 0; transform: translateY(12px); transition: opacity 350ms var(--ease), transform 350ms var(--ease); }
 .js-reveal .reveal.is-visible { opacity: 1; transform: none; }

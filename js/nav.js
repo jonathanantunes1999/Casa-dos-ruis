@@ -31,3 +31,16 @@ if (siteHeader) {
   update();
   window.addEventListener('scroll', update, { passive: true });
 }
+
+// Botão "voltar ao topo": aparece depois de descer; leva ao topo e devolve o foco ao cabeçalho.
+const toTop = document.querySelector('.to-top');
+if (toTop) {
+  const show = () => toTop.classList.toggle('is-visible', window.scrollY > 600);
+  show();
+  window.addEventListener('scroll', show, { passive: true });
+  toTop.addEventListener('click', () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    document.querySelector('.brand')?.focus({ preventScroll: true });
+  });
+}
