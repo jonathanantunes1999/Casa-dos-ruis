@@ -15,6 +15,9 @@ async function commonChecks({ page, check, base, browser }, url, opts = {}) {
     check('imagens abaixo da dobra com loading=lazy', notLazy.length === 0, notLazy.map((i) => i.src).join(', '));
   }
   check('rodapé com contactos reais', (await page.locator('.site-footer').innerText()).includes('+351 925 968 305'));
+  const credit = { pt: 'Design & desenvolvimento · Blank Studios', en: 'Design & development · Blank Studios', de: 'Design & Entwicklung · Blank Studios', es: 'Diseño y desarrollo · Blank Studios', fr: 'Conception & développement · Blank Studios' }[LOCATE[url]?.lang];
+  const cr = await page.locator('.site-footer .credit').evaluate((e) => ({ text: e.innerText.trim(), href: e.querySelector('a')?.getAttribute('href'), link: e.querySelector('a')?.innerText.trim(), rel: e.querySelector('a')?.getAttribute('rel') })).catch(() => null);
+  check('rodapé com o crédito da Blank Studios (ligação para blankstudios.pt)', !!cr && cr.text === credit && cr.href === 'https://blankstudios.pt/' && cr.link === 'Blank Studios' && /noopener/.test(cr.rel || ''), JSON.stringify(cr));
   check('cabeçalho sem botão Reservar (o botão está no hero e no fim da página)', (await page.locator('.site-header .btn--wine').count()) === 0);
   if (hero) {
     const r = await page.locator('.hero .btn--wine').first().boundingBox();

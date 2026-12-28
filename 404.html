@@ -136,6 +136,11 @@ a { color: var(--gold); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin-bottom: var(--space-2); }
 .legal { margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--stone); font-size: 0.8125rem; color: var(--muted); }
+.legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-6); }
+.credit { letter-spacing: 0.06em; }
+@media (max-width: 47.99rem) { .legal { padding-right: 3.5rem; } }  /* o botão de voltar ao topo não tapa o texto */
+.credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--stone); text-underline-offset: 0.25em; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+.credit a:hover { color: var(--gold); text-decoration-color: var(--gold); }
 
 /* Botão fixo no telemóvel */
 .sticky-cta { position: fixed; z-index: 30; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }

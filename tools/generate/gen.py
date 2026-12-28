@@ -11,27 +11,27 @@ LCODE = {'pt': 'PT', 'en': 'EN', 'de': 'DE', 'es': 'ES', 'fr': 'FR'}
 OGLOC = {'pt': 'pt_PT', 'en': 'en_GB', 'de': 'de_DE', 'es': 'es_ES', 'fr': 'fr_FR'}
 _common = dict(logo_alt="Casa dos Rui's, Boutique Wine Tourism, Tabuaço, Douro")
 L = {
- 'pt': dict(_common, home='/', skip='Saltar para o conteúdo', menu='Menu', lang_label='Idioma',
+ 'pt': dict(_common, credit="Design &amp; desenvolvimento", home='/', skip='Saltar para o conteúdo', menu='Menu', lang_label='Idioma',
    nav=[('casa','A Casa'),('quartos','Quartos'),('vinho','Vinho e Douro'),('galeria','Galeria'),('contactos','Contactos')],
    to_top='Voltar ao topo', book='Reservar', main_nav='Principal', f_contact='Contactos', f_follow='Siga-nos', f_menu='Ementa do restaurante',
    addr='Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal',
    legal="© <span data-year>2026</span> Casa dos Rui's. Todos os direitos reservados."),
- 'en': dict(_common, home='/en/', skip='Skip to content', menu='Menu', lang_label='Language',
+ 'en': dict(_common, credit="Design &amp; development", home='/en/', skip='Skip to content', menu='Menu', lang_label='Language',
    nav=[('casa','The House'),('quartos','Rooms'),('vinho','Wine and Douro'),('galeria','Gallery'),('contactos','Contact')],
    to_top='Back to top', book='Book', main_nav='Main', f_contact='Contact', f_follow='Follow us', f_menu='Restaurant menu',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. All rights reserved."),
- 'de': dict(_common, home='/de/', skip='Zum Inhalt springen', menu='Menü', lang_label='Sprache',
+ 'de': dict(_common, credit="Design &amp; Entwicklung", home='/de/', skip='Zum Inhalt springen', menu='Menü', lang_label='Sprache',
    nav=[('casa','Das Haus'),('quartos','Zimmer'),('vinho','Wein und Douro'),('galeria','Galerie'),('contactos','Kontakt')],
    to_top='Nach oben', book='Buchen', main_nav='Hauptmenü', f_contact='Kontakt', f_follow='Folgen Sie uns', f_menu='Speisekarte des Restaurants',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. Alle Rechte vorbehalten."),
- 'es': dict(_common, home='/es/', skip='Ir al contenido', menu='Menú', lang_label='Idioma',
+ 'es': dict(_common, credit="Diseño y desarrollo", home='/es/', skip='Ir al contenido', menu='Menú', lang_label='Idioma',
    nav=[('casa','La Casa'),('quartos','Habitaciones'),('vinho','Vino y Douro'),('galeria','Galería'),('contactos','Contacto')],
    to_top='Volver arriba', book='Reservar', main_nav='Principal', f_contact='Contacto', f_follow='Síganos', f_menu='Carta del restaurante',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
    legal="© <span data-year>2026</span> Casa dos Rui's. Todos los derechos reservados."),
- 'fr': dict(_common, home='/fr/', skip='Aller au contenu', menu='Menu', lang_label='Langue',
+ 'fr': dict(_common, credit="Conception &amp; développement", home='/fr/', skip='Aller au contenu', menu='Menu', lang_label='Langue',
    nav=[('casa','La Maison'),('quartos','Chambres'),('vinho','Vin et Douro'),('galeria','Galerie'),('contactos','Contact')],
    to_top='Retour en haut', book='Réserver', main_nav='Principal', f_contact='Contact', f_follow='Suivez-nous', f_menu='Carte du restaurant',
    addr="Rua Abel Barradas n.º 32<br>5120-398 Tabuaço, Douro, Portugal",
@@ -130,7 +130,10 @@ def page(lang, key, title, desc, main, scripts=(), sticky=True, alternates=True,
         </ul>
       </div>
     </div>
-    <div class="container legal">{t['legal']}</div>
+    <div class="container legal">
+      <span>{t['legal']}</span>
+      <span class="credit">{t['credit']} · <a href="https://blankstudios.pt/" rel="noopener">Blank Studios</a></span>
+    </div>
   </footer>
 {stk}
   <button type="button" class="to-top" aria-label="{t['to_top']}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>{scr}
