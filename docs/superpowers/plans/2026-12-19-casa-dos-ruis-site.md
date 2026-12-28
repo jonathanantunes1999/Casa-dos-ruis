@@ -16,7 +16,7 @@
 - Tokens: `--bg #14110F`, `--surface #1D1915`, `--stone #2A2520`, `--text #F3EEE6`, `--muted #B8AFA2`, `--gold #C9A961`, `--wine #6B1E2B`. Nenhum valor de cor fora de `css/tokens.css`.
 - Fontes: Cormorant (títulos) e Montserrat (corpo), alojadas em `fonts/` em `woff2`, total abaixo de 100 KB. Corpo 16 px, altura de linha 1.5.
 - Contactos reais, em todo o lado: Rua Abel Barradas n.º 32, 5120-398 Tabuaço; `geral@casadosruis.com`; +351 925 968 305; +351 912 507 828. O texto `123 456 7890` não pode existir em lado nenhum. WhatsApp usa 351925968305 (escolha minha, a confirmar).
-- Instagram `https://www.instagram.com/casadosruis/`, Facebook `https://www.facebook.com/casadosruistabuaco/`. Ementa do restaurante: link externo `https://restaurantetabuadaco.com/ementa`.
+- Instagram `https://www.instagram.com/casadosruis/`, Facebook `https://www.facebook.com/casadosruistabuaco/`. Ementa do restaurante: link externo `https://jonathanantunes1999.github.io/Tabua-d-aco/ementa.html`.
 - Orçamentos: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, Lighthouse de desempenho ≥ 90 no telemóvel; CSS abaixo de 50 KB comprimido; imagens acima da dobra abaixo de 200 KB.
 - Cada imagem tem `alt`, `width`, `height`. `loading="lazy"` abaixo da dobra; `fetchpriority="high"` só na imagem do hero.
 - Um `h1` por página, títulos sem saltos de nível. WCAG 2.1 AA: foco visível, contraste 4.5:1, alvos de toque de 44 px, `prefers-reduced-motion` respeitado.

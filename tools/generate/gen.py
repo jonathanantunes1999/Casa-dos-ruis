@@ -126,7 +126,7 @@ def page(lang, key, title, desc, main, scripts=(), sticky=True, alternates=True,
         <ul>
           <li><a href="https://www.instagram.com/casadosruis/" rel="noopener">Instagram</a></li>
           <li><a href="https://www.facebook.com/casadosruistabuaco/" rel="noopener">Facebook</a></li>
-          <li><a href="https://restaurantetabuadaco.com/ementa" rel="noopener">{t['f_menu']}</a></li>
+          <li><a href="https://jonathanantunes1999.github.io/Tabua-d-aco/ementa.html" rel="noopener">{t['f_menu']}</a></li>
         </ul>
       </div>
     </div>
