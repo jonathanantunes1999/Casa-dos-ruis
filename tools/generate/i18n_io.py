@@ -18,7 +18,7 @@ def listify(o):
 def tables():
     import gen, i18n_a, i18n_b
     ui = {l: {k: gen.L[l][k] for k in UI_KEYS} for l in gen.LANGS}
-    t = {'UI': ui, 'HOME': i18n_a.HOME, 'CASA': i18n_a.CASA, 'ROOMS': i18n_a.ROOMS,
+    t = {'UI': ui, 'HOME': i18n_a.HOME, 'CASA': i18n_a.CASA, 'ROOMS': i18n_a.ROOMS, 'EGGS': i18n_a.EGGS,
          'WINE': i18n_b.WINE, 'GALLERY': i18n_b.GALLERY, 'CONTACT': i18n_b.CONTACT, 'BOOK': i18n_b.BOOK}
     for k in t: listify(t[k])
     return t

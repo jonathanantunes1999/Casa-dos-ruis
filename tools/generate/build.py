@@ -2,7 +2,7 @@ import sys, json, re, base64, subprocess, html as _html, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen import *
 from PIL import Image
-from i18n_a import HOME, ROOMS, CASA
+from i18n_a import HOME, ROOMS, CASA, EGGS
 from i18n_b import WINE, GALLERY, GALLERY_PHOTOS, CONTACT, BOOK
 import i18n_io
 print('correções aplicadas:', i18n_io.apply())
@@ -101,6 +101,32 @@ def home(lang):
     </div>'''
     write(U('home'), page(lang, 'home', s['title'], s['desc'], main))
 
+EGG_ICONS = {  # ilustrações próprias, a traço (viewBox 48), a cor herdada
+ 'egg': '<path d="M24 5.5c-7.2 0-13 10.2-13 19.2a13 13 0 0 0 26 0c0-9-5.800-19.200-13-19.200z"/><path d="M17.500 27.500c.6 3.600 3 6 6.500 6.600"/>',
+ 'seeds': '<g transform="translate(16 19) rotate(-62)"><path d="M0-8C4.600-4.500 4.600 4.500 0 8C-4.600 4.500-4.600-4.500 0-8z"/><path d="M0-4.500V5"/></g><g transform="translate(31 15) rotate(28)"><path d="M0-8C4.600-4.500 4.600 4.500 0 8C-4.600 4.500-4.600-4.500 0-8z"/><path d="M0-4.500V5"/></g><g transform="translate(27 32) rotate(-14)"><path d="M0-8C4.600-4.500 4.600 4.500 0 8C-4.600 4.500-4.600-4.500 0-8z"/><path d="M0-4.500V5"/></g><g transform="translate(14 34) rotate(40)"><path d="M0-8C4.600-4.500 4.600 4.500 0 8C-4.600 4.500-4.600-4.500 0-8z"/><path d="M0-4.500V5"/></g>',
+ 'ham': '<path d="M5.500 27C4.500 16.500 13 10 23.500 11.200c10.500 1.200 18.500 6 18.800 15.300.3 9.500-7 14.500-17.500 14.800S6.500 37.500 5.500 27z"/><path d="M9.500 28c.6 7 5.500 10.500 13 11" stroke-dasharray="1 3.500"/><path d="M24.500 19.500c3.500-3 9.500-2 11.200 2.200s-.2 8.500-4.500 9.500-8.800-.5-9.800-4.200.3-5.600 3.100-7.500z"/><circle cx="29.500" cy="25.500" r="3.800"/>',
+ 'cup': '<path d="M16 21.500c0-6 3.500-12 8-12s8 6 8 12"/><path d="M16 21.500l3.200 3 3.200-3 3.200 3 3.200-3 3.200 3"/><path d="M13.500 27.500h21c0 7.500-4.300 12-10.500 12s-10.500-4.500-10.500-12z"/><path d="M18.500 43h11"/>',
+}
+def egg_icon(name):
+    return f'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{EGG_ICONS[name]}</svg>'
+
+def breakfast(lang):
+    e = EGGS[lang]
+    rows = ''.join(f'''
+        <div class="egg-item">{egg_icon(ic)}<p class="egg-name">{n}</p>{f'<p class="egg-price">{e["price"]}</p>' if ic == 'ham' else ''}</div>''' for ic, n in zip(('egg', 'seeds', 'ham'), e['items']))
+    return f'''
+    <section class="section section--surface">
+      <div class="container breakfast">
+        <p class="eyebrow reveal">{e['eb']}</p>
+        <h2 class="reveal">{e['h2']}</h2>
+        <p class="egg-order reveal">{e['order']}</p>
+        <div class="egg-menu reveal">{rows}
+          <div class="egg-note">{egg_icon('cup')}<p>{e['note']}</p></div>
+        </div>
+        <p class="egg-bye reveal">{e['bye']}</p>
+      </div>
+    </section>'''
+
 def casa(lang):
     s = CASA[lang]; U = lambda k: u(k, lang)
     cards = '\n'.join(f'''          <article class="card reveal">
@@ -140,7 +166,7 @@ def casa(lang):
         </div>
         {img('casa-60', s['img2'], 1400, 1050)}
       </div>
-    </section>'''
+    </section>''' + breakfast(lang)
     write(U('casa'), page(lang, 'casa', s['title'], s['desc'], main))
 
 def quartos(lang):

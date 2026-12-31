@@ -194,3 +194,22 @@ CASA = {
    h2c="Ce qui est inclus", pc="Toutes les chambres ont le chauffage, le téléphone, la télévision et le Wi-Fi gratuit. Il y a des sentiers de randonnée à proximité et un parking gratuit.", book="Demander une réservation",
    img2="Salon avec canapé et lustres dans la lumière chaude de l'après-midi"),
 }
+
+# Carta de ovos (pequeno-almoço): textos da carta do próprio cliente; DE, ES e FR traduzidos a partir dela
+EGGS = {
+ 'pt': dict(eb="Pequeno-almoço", h2="Carta de ovos", order="Os ovos são preparados no momento. Faça o seu pedido à mesa.",
+   items=["Ovos mexidos", "Ovos mexidos com sementes de abóbora", "Presunto com ovos"], price="5,00 €",
+   note="Os ovos cozidos encontram-se disponíveis no buffet.", bye="Bom dia e bom apetite!"),
+ 'en': dict(eb="Breakfast", h2="Egg menu", order="Our eggs are freshly prepared to order. Please place your order at your table.",
+   items=["Scrambled eggs", "Scrambled eggs with pumpkin seeds", "Ham and eggs"], price="€5.00",
+   note="Boiled eggs are available at the buffet.", bye="We wish you a wonderful breakfast!"),
+ 'de': dict(eb="Frühstück", h2="Eierkarte", order="Unsere Eier werden frisch auf Bestellung zubereitet. Bitte bestellen Sie am Tisch.",
+   items=["Rührei", "Rührei mit Kürbiskernen", "Schinken mit Spiegelei"], price="5,00 €",
+   note="Gekochte Eier finden Sie am Buffet.", bye="Guten Morgen und guten Appetit!"),
+ 'es': dict(eb="Desayuno", h2="Carta de huevos", order="Los huevos se preparan al momento. Haga su pedido en la mesa.",
+   items=["Huevos revueltos", "Huevos revueltos con semillas de calabaza", "Jamón con huevos"], price="5,00 €",
+   note="Los huevos cocidos están disponibles en el buffet.", bye="¡Buenos días y buen provecho!"),
+ 'fr': dict(eb="Petit-déjeuner", h2="Carte des œufs", order="Les œufs sont préparés à la minute. Veuillez passer votre commande à table.",
+   items=["Œufs brouillés", "Œufs brouillés aux graines de courge", "Jambon et œufs"], price="5,00 €",
+   note="Les œufs durs sont disponibles au buffet.", bye="Bonjour et bon appétit !"),
+}

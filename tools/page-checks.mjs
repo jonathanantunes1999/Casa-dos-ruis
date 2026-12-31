@@ -416,6 +416,24 @@ async function textPage(ctx, url, h1, mustInclude = []) {
   await commonChecks(ctx, url);
 }
 
+// Carta de ovos (pequeno-almoço) em texto, com ilustrações próprias em linha dourada.
+const EGG_H2 = { pt: 'Carta de ovos', en: 'Egg menu', de: 'Eierkarte', es: 'Carta de huevos', fr: 'Carte des œufs' };
+const EGG_PRICE = { pt: '5,00 €', en: '€5.00', de: '5,00 €', es: '5,00 €', fr: '5,00 €' };
+async function breakfastChecks({ page, check }, lang) {
+  const b = page.locator('.breakfast');
+  check('pequeno-almoço: secção com o título da carta', (await b.locator('h2').innerText().catch(() => '')).trim() === EGG_H2[lang]);
+  const items = await b.locator('.egg-item').evaluateAll((els) => els.map((e) => {
+    const svg = e.querySelector('svg'); const r = svg?.getBoundingClientRect();
+    return { name: e.querySelector('.egg-name')?.innerText.trim() || '', price: e.querySelector('.egg-price')?.innerText.trim() || '', hidden: svg?.getAttribute('aria-hidden') === 'true', paths: svg?.querySelectorAll('path, circle, ellipse').length || 0, w: Math.round(r?.width || 0), color: svg ? getComputedStyle(svg).color : '' };
+  }));
+  check('pequeno-almoço: 3 pratos, cada um com nome e ilustração decorativa', items.length === 3 && items.every((i) => i.name.length > 5 && i.hidden && i.paths >= 2), JSON.stringify(items));
+  check(`pequeno-almoço: só o presunto com ovos tem preço (${EGG_PRICE[lang]})`, items.filter((i) => i.price).length === 1 && items[2].price === EGG_PRICE[lang], JSON.stringify(items.map((i) => i.price)));
+  check('pequeno-almoço: ilustrações a dourado do tema e com 40–64px', items.every((i) => i.color === 'rgb(201, 169, 97)' && i.w >= 40 && i.w <= 64), JSON.stringify(items.map((i) => [i.color, i.w])));
+  check('pequeno-almoço: ilustrações inline, sem pedidos externos', (await b.locator('svg image, svg use').count()) === 0 && (await b.locator('img').count()) === 0);
+  const txt = await b.innerText();
+  check('pequeno-almoço: pedido à mesa, ovos cozidos no buffet e despedida', (await b.locator('.egg-order').innerText()).length > 20 && (await b.locator('.egg-note').innerText()).length > 20 && (await b.locator('.egg-bye').innerText()).length > 8, txt.slice(0, 60));
+}
+
 async function wineChecks(ctx, url, h1) {
   const { page, check } = ctx;
   check('h1', (await page.locator('h1').innerText()).trim() === h1);
@@ -646,7 +664,7 @@ for (const lang of LANGS) {
     await glassHeaderChecks(ctx, home);
     await commonChecks(ctx, home);
   });
-  pageChecks[house] = wrap(house, (c) => textPage(c, house, E.house, E.houseMust));
+  pageChecks[house] = wrap(house, async (c) => { await breakfastChecks(c, lang); await textPage(c, house, E.house, E.houseMust); });
   pageChecks[rooms] = wrap(rooms, (c) => roomsChecks(c, rooms, E.rooms, E.duplo, E.suite));
   pageChecks[wine] = wrap(wine, (c) => wineChecks(c, wine, E.wine));
   pageChecks[gallery] = wrap(gallery, (c) => galleryChecks(c, gallery, E.gallery));

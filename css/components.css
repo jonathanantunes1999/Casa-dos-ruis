@@ -284,3 +284,23 @@ html { scroll-padding-top: 5.5rem; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 .booking-nojs { padding: var(--space-4); border: 1px solid var(--gold); border-radius: var(--radius); color: var(--text); }
+
+/* Carta de ovos (pequeno-almoço) */
+.breakfast { text-align: center; }
+.egg-order { max-width: 36rem; margin-inline: auto; color: var(--muted); }
+.egg-menu { max-width: 40rem; margin: var(--space-8) auto var(--space-6); padding: var(--space-6) var(--space-8); text-align: left; background: var(--bg); border: 1px solid var(--stone); border-radius: var(--radius); outline: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); outline-offset: -0.5rem; }
+.egg-item, .egg-note { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding-block: var(--space-4); }
+.egg-item + .egg-item { border-top: 1px dotted var(--stone); }
+.egg-item svg, .egg-note svg { width: 3rem; height: 3rem; color: var(--gold); }
+.egg-name { margin: 0; font-size: 1.0625rem; }
+.egg-price { margin: 0; font-family: var(--font-display); font-size: 1.375rem; color: var(--gold); white-space: nowrap; }
+.egg-note { grid-template-columns: 3rem minmax(0, 1fr); margin-top: var(--space-2); padding-top: var(--space-6); border-top: 1px solid var(--stone); }
+.egg-note p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+.egg-bye { margin: 0; font-family: var(--font-display); font-size: 1.5rem; color: var(--gold); }
+.egg-name, .egg-note p { overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .egg-menu { padding-inline: var(--space-4); }
+  .egg-item, .egg-note { grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-3); }
+  .egg-item svg, .egg-note svg { width: 2.5rem; height: 2.5rem; }
+  .egg-price { grid-column: 2; margin-top: calc(-1 * var(--space-2)); }
+}
